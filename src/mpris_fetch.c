@@ -709,6 +709,69 @@ gboolean base64_art_to_file(const gchar *filename, const gchar *base64) {
   return wrote;
 }
 
+char *get_firefoxmpris_png(void)
+{
+    const char *home = getenv("HOME");
+    if (!home) {
+        errno = ENOENT;
+        return NULL;
+    }
+
+    char dirpath[PATH_MAX];
+    if (snprintf(dirpath, sizeof(dirpath),
+                 "%s/.config/librewolf/librewolf/firefox-mpris",
+                 home) >= (int)sizeof(dirpath)) {
+        errno = ENAMETOOLONG;
+        return NULL;
+    }
+
+    DIR *dir = opendir(dirpath);
+    if (!dir)
+        return NULL;                /* errno already set by opendir */
+
+    char *result = NULL;
+    struct dirent *ent;
+
+    while ((ent = readdir(dir)) != NULL) {
+        const char *name = ent->d_name;
+        size_t len = strlen(name);
+
+        /* skip . and .. */
+        if (name[0] == '.' && (name[1] == '\0' ||
+                              (name[1] == '.' && name[2] == '\0')))
+            continue;
+
+        /* check for .png extension (case-sensitive) */
+        if (len < 5 || strcmp(name + len - 4, ".png") != 0)
+            continue;
+
+        /* already found one → more than one PNG */
+        if (result) {
+            free(result);
+            result = NULL;
+            errno = EEXIST;         /* or any other code you prefer */
+            break;
+        }
+
+        /* build absolute path */
+        size_t needed = strlen(dirpath) + 1 + len + 1;
+        result = malloc(needed);
+        if (!result) {
+            /* malloc sets errno */
+            break;
+        }
+        snprintf(result, needed, "%s/%s", dirpath, name);
+    }
+
+    closedir(dir);
+
+    /* if we never found a PNG, make sure errno reflects that */
+    if (!result && errno != EEXIST && errno != ENOMEM)
+        errno = ENOENT;
+
+    return result;
+}
+
 /* Helper function to update metadata and properties */
 static void update_metadata(PlayerData *data, PulseData *pulse) {
   if (!data) {
@@ -796,6 +859,9 @@ static void update_metadata(PlayerData *data, PulseData *pulse) {
         !g_file_test(data->art_url, G_FILE_TEST_EXISTS)) {
       setup_art_url_inotify(data, pulse);
     }
+  /* arturl empty firefox bug patch attempt */
+  } else if (g_str_has_prefix(data->instance, "firefox")) {
+    data->art_url = get_firefoxmpris_png();
   }
 
   /* Length */

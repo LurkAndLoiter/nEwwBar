@@ -212,7 +212,7 @@ void setup_art_url_inotify(PlayerData *data, PulseData *pulse) {
   g_free(watch_dir);
 
   if (wd_watch < 0) {
-    DEBUG_MSG("ERROR: inotify add dirextory watch failed");
+    DEBUG_MSG("ERROR: inotify add directory watch failed");
     close(inotify_fd);
     return;
   }

@@ -227,10 +227,10 @@
                   :image-height 36
                   :path "assets/icons/battery/${
                     device.Battery == "" ? "missing" :
-                    device.Battery > 79 ? "full" :
-                    device.Battery > 59 ? "good" :
-                    device.Battery > 39 ? "low" :
-                    device.Battery > 19 ? "caution" :
+                    device.Battery > 59 ? "full" :
+                    device.Battery > 39 ? "good" :
+                    device.Battery > 25 ? "low" :
+                    device.Battery > 15 ? "caution" :
                     "empty"
                   }.svg"
                 )

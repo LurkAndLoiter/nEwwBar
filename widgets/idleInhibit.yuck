@@ -47,6 +47,7 @@
 
 (defwidget hypridleButton []
   (eventbox
+    :cursor "pointer"
     :onclick `if pgrep -x hypridle >/dev/null;
                 then pkill -x hypridle >/dev/null 2>&1 &&
                 eww update ifHypridle=false;

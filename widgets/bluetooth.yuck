@@ -70,6 +70,7 @@
 
 (defwidget bluetoothButton []
   (eventbox
+    :cursor "pointer"
     :onhover `eww update hover_state="bluetoothPanel"`
     :onclick "bluetoothctl power ${adapter.Powered ? "off" : "on"}"
     :onrightclick `eww update bluetoothPanel=${!(bluetoothPanel)}`
@@ -113,40 +114,48 @@
 
 (defwidget bluetoothAdapter []
   (box
-    :class "btns-box"
-    (button
-      :halign "start"
-      :width 75
-      :height 75
-      :onclick `bluetoothctl power ${adapter.Powered ? "off" : "on" }`
-      :class "${adapter.Powered ? "active" : "inactive"}"
-      (image
-        :image-height 42
-        :path "assets/icons/bluetooth-pill.svg"
-        :fill-svg "${adapter.Powered ? "#89b4fa" : "#45475a"}"
+    :space-evenly false
+    :spacing 10
+    (eventbox
+      :cursor "pointer"
+      :tooltip "${adapter.Powered ? "Disable" : "Enable"} bluetooth"
+      (button
+        :width 75
+        :height 75
+        :onclick `bluetoothctl power ${adapter.Powered ? "off" : "on" }`
+        :class "${adapter.Powered ? "active" : "inactive"}"
+        (image
+          :image-height 42
+          :path "assets/icons/bluetooth-pill.svg"
+          :fill-svg "${adapter.Powered ? "#89b4fa" : "#45475a"}"
+        )
       )
     )
-    (button
-      :width 75
-      :height 75
-      :class "inactive"
-      :halign "end"
-      ; makes device visible to external bluetooth devices for 15 seconds
-      ; scans for bluetooth devices for 5 seconds
-      ; you can make this longer but I've noticed bluetoothctl really only
-      ; picks up devices in the first few seconds of a scan.
-      ; for this reason it may be more advisable to add sleep and recalls
-      ; instead of simply increasing the scan duration.
-      :onclick `if pgrep -x bluetoothctl >/dev/null;
-                  then pkill -x bluetoothctl >/dev/null 2>&1;
-                else 
-                  bluetoothctl discoverable-timeout 60 &&
-                  bluetoothctl discoverable on &&
-                  bluetoothctl --timeout 60 -- scan on &
-                fi;`
-      (image
-        :image-height 42
-        :path "assets/icons/wifi/${adapter.Discovering ? 'scan-large' : 'scan-off'}.gif"
+    (box :hexpand true)
+    (eventbox
+      :cursor "pointer"
+      :tooltip "Scan and broadcast"
+      (button
+        :width 75
+        :height 75
+        :class "inactive"
+        ; makes device visible to external bluetooth devices for 15 seconds
+        ; scans for bluetooth devices for 5 seconds
+        ; you can make this longer but I've noticed bluetoothctl really only
+        ; picks up devices in the first few seconds of a scan.
+        ; for this reason it may be more advisable to add sleep and recalls
+        ; instead of simply increasing the scan duration.
+        :onclick `if pgrep -x bluetoothctl >/dev/null;
+                    then pkill -x bluetoothctl >/dev/null 2>&1;
+                  else
+                    bluetoothctl discoverable-timeout 60 &&
+                    bluetoothctl discoverable on &&
+                    bluetoothctl --timeout 60 -- scan on &
+                  fi;`
+        (image
+          :image-height 42
+          :path "assets/icons/wifi/${adapter.Discovering ? 'scan-large' : 'scan-off'}.gif"
+        )
       )
     )
   )
@@ -159,6 +168,7 @@
     :spacing 10
     (for device in devices
       (eventbox
+        :cursor {adapter.Powered ? "pointer" : ""}
         ;supress nondescript devices ie <dev> 00:00:00:00 with name 00-00-00-00.
         :visible "${substring(device.id,0,2) != substring(device.Name,0,2)}"
         :onhover `eww update btHover="${device.id}"`
@@ -245,6 +255,7 @@
                 {
                   device.Paired ?
                     "(eventbox
+                      :cursor 'pointer'
                       :onclick `bluetoothctl pairable on && bluetoothctl pair ${device.id} &`
                       (label
                         :text 'Pair'
@@ -264,6 +275,7 @@
                 {
                   device.Trusted ?
                     "(eventbox
+                      :cursor 'pointer'
                       :onclick `bluetoothctl untrust ${device.id}`
                       (label
                         :text 'Auto'
@@ -272,6 +284,7 @@
                       )
                     )" :
                     "(eventbox
+                      :cursor 'pointer'
                       :onclick `bluetoothctl trust ${device.id}`
                       (label
                         :text 'Auto'
@@ -287,7 +300,8 @@
             :reveal "${btHover == device.id}"
             :duration "1000ms"
             (eventbox
-              :visible "${adapter.Powered && (device.Trusted || device.Paired)}"
+              :cursor "pointer"
+              :visible "${(device.Trusted || device.Paired)}"
               :class "redBox"
               :onclick `bluetoothctl remove ${device.id}`
               :tooltip "Remove Device"

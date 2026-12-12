@@ -60,6 +60,7 @@
 
 (defwidget pacmanButton [monitor]
   (eventbox
+    :cursor "pointer"
     :onclick `eww open --toggle pacmanPanel --arg monitor=${monitor}`
     :onhover `eww update hover_state="" hoverPacDots=true hoverPacman=true`
     :onhoverlost `scripts/hoverPac.sh &`

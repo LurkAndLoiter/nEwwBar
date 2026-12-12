@@ -55,24 +55,29 @@
   (box
     :orientation "v"
     :space-evenly false
+    :spacing 5
     (for row in listOfApplications
       (box
         :orientation "h"
         :halign "start"
         :space-evenly false
+        :spacing 5
         (for app in row
-          (button
-            :class "inactive"
-            :width 75
-            :height 75
-            :tooltip "${app.Name}: ${app.Tooltip}"
-            :onclick `eww close "leftPanel" && ${app.Exec} &`
-            (image
-              :halign "center"
-              :valign "center"
-              :path "${app.Icon}"
-              :image-width 50
-              :image-height 50
+          (eventbox
+            :cursor "pointer"
+            (button
+              :class "inactive"
+              :width 75
+              :height 75
+              :tooltip "${app.Name}: ${app.Tooltip}"
+              :onclick `eww close "leftPanel" && ${app.Exec} &`
+              (image
+                :halign "center"
+                :valign "center"
+                :path "${app.Icon}"
+                :image-width 50
+                :image-height 50
+              )
             )
           )
         )

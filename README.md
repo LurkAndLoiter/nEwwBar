@@ -12,7 +12,7 @@ A low resource eww bar that intends to implement all the basics one might need f
 >You can declare this as a list: monitor='["<primary>",1,0,"DP-1"]'
 >
 >```bash
->eww open-many audioPanel micPanel bluetoothPanel wifiPanel powerPanel bar --arg monitor=0
+>eww open-many audioPanel micPanel bluetoothPanel networkPanel powerPanel bar --arg monitor=0
 >```
 
 > [!TIP]
@@ -43,7 +43,7 @@ Dependencies ():
 - playerctl _audio widget_
 - wireplumber _audio, mic widget_
 - bluez _bluetooth widget_
-- NetworkManager _wifi widget_
+- NetworkManager _network widget_
 - libraries used in C (probably already installed)
   - pulseaudio
   - glib2
@@ -96,7 +96,7 @@ Have ideas for this side panel? let me know because I'm a bit at a loss with it.
 >[!NOTE]
 >I really haven't worked on these two yet basic functionality is there but certainly less than desired.
 
-## Wifi widget
+## Network widget
 Non actionable and just displays information at the moment. you can toggle rfkill with the bar button and initiate a rescan in the panel.
 
 ![20250516_22h00m53s_grim](https://github.com/user-attachments/assets/43764b0b-915c-4f72-bf0f-58726adfef75)

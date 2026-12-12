@@ -8,7 +8,7 @@ endif
 
 CC=gcc $(CFLAGS)
 
-all: audio_in audio_out bluetooth_adapter bluetooth_connect bluetooth_devices date_simple mpris_fetch mpris_position wlan_monitor wlan_scan workspace_focus workspace_list run
+all: audio_in audio_out bluetooth_adapter bluetooth_connect bluetooth_devices date_simple mpris_fetch mpris_position network_monitor workspace_focus workspace_list run
 
 audio_in: src/audio_in.c
 	$(CC) -o bin/audio_in src/audio_in.c src/json.c `pkg-config --libs libpulse`
@@ -34,11 +34,8 @@ mpris_fetch: src/mpris_fetch.c
 mpris_position: src/mpris_position.c
 	$(CC) -o bin/mpris_position src/mpris_position.c src/json.c `pkg-config --cflags --libs playerctl`
 
-wlan_monitor: src/wlan_monitor.c
-	$(CC) -o bin/wlan_monitor src/wlan_monitor.c `pkg-config --cflags --libs gio-2.0`
-
-wlan_scan: src/wlan_scan.c
-	$(CC) -o bin/wlan_scan src/wlan_scan.c `pkg-config --cflags --libs dbus-1`
+network_monitor: src/network_monitor.c
+	$(CC) -o bin/network_monitor src/network_monitor.c `pkg-config --cflags --libs gio-2.0`
 
 workspace_focus: src/workspace_focus.c
 	$(CC) -o bin/workspace_focus src/workspace_focus.c
@@ -58,7 +55,6 @@ clean:
 	[ -f bin/date_simple ] && rm bin/date_simple || true
 	[ -f bin/mpris_fetch ] && rm bin/mpris_fetch || true
 	[ -f bin/mpris_position ] && rm bin/mpris_position || true
-	[ -f bin/wlan_monitor ] && rm bin/wlan_monitor || true
-	[ -f bin/wlan_scan ] && rm bin/wlan_scan || true
+	[ -f bin/network_monitor ] && rm bin/network_monitor || true
 	[ -f bin/workspace_focus ] && rm bin/workspace_focus || true
 	[ -f bin/workspace_list ] && rm bin/workspace_list || true

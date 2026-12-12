@@ -43,11 +43,13 @@
 
 (defwidget powerRevealer []
   (eventbox
+    :cursor "pointer"
     :onhover `eww update hover_state="powerPanel"`
     :onrightclick `eww update powerPanel=${!(powerPanel)}`
     (eventbox
       :onclick `hyprctl dispatch "hl.exec_cmd(\\"hyprshutdown -t 'Shutting down...' --post-cmd 'systemctl poweroff'\\")"`
       :tooltip "Shutdown"
+      :timeout "20s"
       (image
         :image-height 24
         :path "assets/power.svg"
@@ -80,22 +82,27 @@
         :spacing 10
         :class {(hover_state == "powerPanel" || powerPanel) ? "base-box" : "hide-box"}
         (eventbox
+          :cursor "pointer"
           :onclick `hyprctl dispatch "hl.exec_cmd(\\"hyprshutdown -t 'Rebooting...' --post-cmd 'systemctl reboot'\\")"`
           :tooltip "Reboot"
+          :timeout "20s"
           (image
             :path "assets/reboot.svg"
             :image-height 24
           )
         )
         (eventbox
+          :cursor "pointer"
           :onclick `eww close-all && hyprshutdown -t 'Logging Out...' &`
           :tooltip "Logout"
+          :timeout "20s"
           (image
             :path "assets/logout.svg"
             :image-height 24
           )
         )
         (eventbox
+          :cursor "pointer"
           :onclick `hyprlock &`
           :tooltip "Lock Screen"
           (image
@@ -104,14 +111,17 @@
           )
         )
         (eventbox
+          :cursor "pointer"
           :onclick `eww close-all && hyprshutdown -t 'Exiting Hyprland...' &`
           :tooltip "Exit Hyprland"
+          :timeout "20s"
           (image
             :path "assets/exitDisplay.svg"
             :image-height 24
           )
         )
         (eventbox
+          :cursor "pointer"
           :onclick `hyprctl reload &`
           :tooltip "Reload Hyprland"
           (image

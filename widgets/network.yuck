@@ -1,0 +1,382 @@
+;; -*- mode: lisp -*-
+
+;;  _               _        _              _ _          _ _
+;; | |   _   _ _ __| | __   / \   _ __   __| | |    ___ (_) |_ ___ _ __
+;; | |  | | | | '__| |/ /  / _ \ | '_ \ / _` | |   / _ \| | __/ _ \ '__|
+;; | |__| |_| | |  |   <  / ___ \| | | | (_| | |__| (_) | | ||  __/ |
+;; |_____\__,_|_|  |_|\_\/_/   \_\_| |_|\__,_|_____\___/|_|\__\___|_|
+;; ____________________________________________________________________________
+;; ----------------------------------------------------------------------------
+;; Copyright 2025 LurkAndLoiter.
+;; ____________________________________________________________________________
+;;  __  __ ___ _____   _     _
+;; |  \/  |_ _|_   _| | |   (_) ___ ___ _ __  ___  ___
+;; | |\/| || |  | |   | |   | |/ __/ _ \ '_ \/ __|/ _ \
+;; | |  | || |  | |   | |___| | (_|  __/ | | \__ \  __/
+;; |_|  |_|___| |_|   |_____|_|\___\___|_| |_|___/\___|
+;;
+;; Permission is hereby granted, free of charge, to any person obtaining a copy
+;; of this software and associated documentation files (the "Software"), to
+;; deal in the Software without restriction, including without limitation the
+;; rights to use, copy, modify, merge, publish, distribute, sublicense, and/or
+;; sell copies of the Software, and to permit persons to whom the Software is
+;; furnished to do so, subject to the following conditions:
+;;
+;; The above copyright notice and this permission notice shall be included in
+;; all copies or substantial portions of the Software.
+;;
+;; THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+;; IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+;; FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+;; AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+;; LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+;; FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS
+;; IN THE SOFTWARE.
+;; ____________________________________________________________________________
+;; ----------------------------------------------------------------------------
+;; "Zetus Lupetus" "Omelette du fromage" "You're killing me smalls" "Ugh As If"
+;; "Hey. Listen!" "Do a barrel roll!" "Dear Darla, I hate your stinking guts."
+;; "If we listen to each other's hearts. We'll find we're never too far apart."
+;; ____________________________________________________________________________
+
+
+(deflisten NetworkMonitor
+  :initial '[
+  {"interface":"eno1","type":"Wired","state":100,"connections":[
+      {"id":"Ethernet","connected":true}
+    ]},
+  {"interface":"wlan0","type":"Wireless","state":30,"connections":[
+      {"id":"Example","frequency":5180,"strength":84,"connected":false,"known":true},
+    ]}
+  ]'
+  `bin/network_monitor`)
+
+(defvar networkPanel false)
+
+(defwidget networkButton []
+  (eventbox
+    :cursor "pointer"
+    :onhover `eww update hover_state="networkPanel"`
+    :onrightclick `eww update networkPanel=${!(networkPanel)}`
+    (box
+      :space-evenly false
+      (for interface in NetworkMonitor
+        (box
+          (for _ in {(interface.type == "Wired") ? [1] : []}
+            (box
+              (for network in {interface.connections}
+                (ethernetButton
+                  :id "${network.id}"
+                  :state {interface.state}
+                  :connected {network.connected}
+                )
+              )
+            )
+          )
+          (for _ in {(interface.type == "Wireless") ? [1] : []}
+            (box
+              (for network in {interface.connections}
+                (box
+                  :visible {network.connected}
+                  (for _ in {network.connected ? [1] : []}
+                    (wirelessButton
+                      :id "${network.id}"
+                      :strength {network.strength}
+                      :state {interface.state}
+                    )
+                  )
+                )
+              )
+            )
+          )
+        )
+      )
+    )
+  )
+)
+
+(defwidget wirelessButton [ id strength state ]
+  (eventbox
+    :onclick `nmcli connection down ${id}`
+    :tooltip "${id}"
+    (literal
+      :valign "center"
+      :halign "center"
+      :content {
+        state == 20 ?
+          '(image
+            :image-width 24
+            :path "assets/icons/wifi/disabled.svg"
+            :fill-svg "#45475a")':
+        state == 10 ?
+          '(label
+            :text ""
+            :class "marginright large red")' :
+        state == 60 ?
+          '(label
+            :text "󰤬"
+            :class "marginright large red")' :
+        state != 100 ?
+          '(image
+            :path "assets/icons/wifi/scan-small.gif")' :
+        strength > 70 ?
+          '(image
+            :image-width 24
+            :path "assets/icons/wifi/full.svg"
+            :fill-svg "#89b4f1")' :
+        strength > 50 ?
+          '(image
+            :image-width 24
+            :path "assets/icons/wifi/high.svg"
+            :fill-svg "#a6e3a1")' :
+        strength > 35 ?
+          '(image
+            :image-width 24
+            :path "assets/icons/wifi/mid.svg"
+            :fill-svg "#f9e2af")' :
+        strength > 20 ?
+          '(image
+            :image-width 24
+            :path "assets/icons/wifi/low.svg"
+            :fill-svg "#fab387")' :
+          '(image
+            :image-width 24
+            :path "assets/icons/wifi/none.svg"
+            :fill-svg "#f38ba8")'
+      }
+    )
+  )
+)
+
+
+(defwidget ethernetButton [ id state connected ]
+  (eventbox
+    :onclick `nmcli connection ${connected ? "down" : "up"} ${id}`
+    :tooltip "${id}"
+    (literal
+      :valign "center"
+      :halign "center"
+      :content {
+        state == 100 ?
+          '(label
+            :text ""
+            :class "marginright large purple")' :
+          '(label
+            :text ""
+            :class "marginright large red")'
+      }
+    )
+  )
+)
+
+(defwidget disabledButton []
+  (eventbox
+    :onclick `nmcli connection up Ethernet`
+    (label
+      :text ""
+      :class "marginright large inactive"
+    )
+  )
+)
+
+
+(defwindow networkPanel [monitor]
+  :monitor monitor
+  :stacking "fg"
+  :geometry (geometry
+              :width 500
+              :y -25
+              :anchor "top right")
+  (eventbox
+    :onhover `eww update hover_state="networkPanel"`
+    :onhoverlost `eww update hover_state=""`
+    (revealer
+      :transition "slidedown"
+      :reveal {hover_state == "networkPanel" || networkPanel}
+      :duration "600ms"
+      (wifi)
+    )
+  )
+)
+
+
+(defpoll wifiIsOn
+  :interval 36000 ;we update in onclick this is just to populate initial value.
+  :initial true
+  `rfkill list wifi | grep -q "Soft blocked: yes" && echo false || echo true`
+)
+(defvar rfkillIsHovered false)
+
+(defwidget wifi []
+  (box
+    :orientation "v"
+    :class {(hover_state == "networkPanel" || networkPanel) ? "base-box" : "hide-box"}
+    :space-evenly false
+    :spacing 10
+    (box
+      :space-evenly false
+      :spacing 10
+      (wifiCode)
+      (eventbox
+        :onhover `eww update rfkillIsHovered=true`
+        :onhoverlost `eww update rfkillIsHovered=false`
+        :cursor "pointer"
+        :tooltip {wifiIsOn ? "Disable wifi" : "Enable wifi" }
+        (button
+          :width 75
+          :height 75
+          ; :class {rfkillState ? "active" : "inactive"}
+          :class {wifiIsOn ? "active" : "inactive" }
+          :onclick `eww update wifiIsOn=${!wifiIsOn} rfkillIsHovered=false && rfkill toggle wlan &`
+          (image
+            :image-height 42
+            :path {
+                (wifiIsOn && rfkillIsHovered)
+              ? "assets/icons/wifi/rfkill-red.svg"
+              : (!wifiIsOn && rfkillIsHovered)
+              ? "assets/icons/wifi/rfkill-green.svg"
+              : "assets/icons/wifi/rfkill-grey.svg"
+            }
+          )
+        )
+      )
+      (eventbox
+        :visible "${wifiIsOn}"
+        :cursor "pointer"
+        :tooltip "Scan for wireless networks"
+        (button
+          :width 75
+          :height 75
+          :class "inactive"
+          :onclick `nmcli device wifi rescan ifname wlan0`
+          (image
+            :image-height 42
+            :path "assets/icons/wifi/scan-off.gif"
+          )
+        )
+      )
+    )
+    (for interface in NetworkMonitor
+      (box
+        :visible {(interface.type == "Wireless" && arraylength(interface.connections) > 0)}
+        (for _ in {interface.type == "Wireless" ? [1] : []}
+          (box
+            :orientation "v"
+            :space-evenly false
+            :spacing 5
+            (for network in {interface.connections}
+              (eventbox
+                :hexpand true
+                :height 42
+                :class {
+                    (network.known && network.connected)
+                  ? "btns-bar active enabled"
+                  : (network.known)
+                  ? "btns-bar enabled"
+                  : "btns-bar disabled"
+                }
+                :onclick "${network.known ? `nmcli connection ${network.connected ? "down" : "up"} "${network.id}"` : ""}"
+                :cursor {network.known ? "pointer" : ""}
+                (box
+                  :space-evenly false
+                  :class "marginleft marginright"
+                  :hexpand true
+                  (literal
+                    :halign "center"
+                    :valign "center"
+                    :content
+                    {
+                      network.strength > 70 ?
+                        '(image
+                          :image-height 32
+                          :path "assets/icons/wifi/full.svg"
+                          :fill-svg "#89b4f1")' :
+                      network.strength > 50 ?
+                        '(image
+                          :image-height 32
+                          :path "assets/icons/wifi/high.svg"
+                          :fill-svg "#a6e3a1")' :
+                      network.strength > 35 ?
+                        '(image
+                          :image-height 32
+                          :path "assets/icons/wifi/mid.svg"
+                          :fill-svg "#f9e2af")' :
+                      network.strength > 20 ?
+                        '(image
+                          :image-height 32
+                          :path "assets/icons/wifi/low.svg"
+                          :fill-svg "#fab387")' :
+                        '(image
+                          :image-height 32
+                          :path "assets/icons/wifi/none.svg"
+                          :fill-svg "#f38ba8")'
+                    }
+                  )
+                  (label
+                    :yalign 1
+                    :class "marginright small bold"
+                    :text "${
+                      network.frequency > 5000 ? "5G" :
+                      network.frequency > 4000 ? "4G" :
+                      network.frequency > 3000 ? "3G" :
+                      "2G"
+                    }"
+                  )
+                  (label
+                    :halign "end"
+                    :hexpand true
+                    :text "${network.id} "
+                  )
+                )
+              )
+            )
+          )
+        )
+      )
+    )
+  )
+)
+
+(defwidget wifiCode []
+  (box
+    :hexpand true
+    :space-evenly false
+    :orientation "v"
+    (for interface in NetworkMonitor
+      (box
+        (for network in {interface.connections}
+          (box
+            :visible {(network.connected || interface.type == "Wired")}
+            :orientation "v"
+            (label
+              :valign "start"
+              :halign "start"
+              :text "${network.id}"
+              :class {interface.state == 100 ? "green" : "red"}
+            )
+            (label
+              :valign "end"
+              :halign "start"
+              :text "${
+                interface.state == 10 ? "Not Managed By NetworkManager: Unsupported":
+                interface.state == 20 ? "Wireless Disabled" :
+                interface.state == 30 ? "Not Connected to Network" :
+                interface.state == 40 ? "Preparing to connect to Network" :
+                interface.state == 50 ? "Configuring connection to Network" :
+                interface.state == 60 ? "Authentication to Network Required" :
+                interface.state == 70 ? "Getting IP configuration" :
+                interface.state == 80 ? "Checking IP Connectivity" :
+                interface.state == 90 ? "Waiting for secondary connections" :
+                interface.state == 100 ? "Fully Connected and active" :
+                interface.state == 110 ? "Disconnecting from Network" :
+                interface.state == 120 ? "Connection to Network Failed!" :
+                interface.state == 0 ? "Returned in error. D-Bus Failure!" :
+                "Unknown State!"
+              }"
+            )
+          )
+        )
+      )
+    )
+  )
+)

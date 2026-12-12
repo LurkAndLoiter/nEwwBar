@@ -109,6 +109,7 @@
     :onclick `wpctl set-mute @DEFAULT_SINK@ toggle`
     :onhover `eww update hover_state="audioPanel"`
     :onrightclick `eww update audioPanel=${!(audioPanel)}`
+    :cursor "pointer"
     (literal :halign "center" :valign "center" :content
       {
         "${jq(audioSinks, '.[] | select(.isDefault) | (.isMute)') ?
@@ -170,20 +171,24 @@
       (box
         :hexpand true
         :space-evenly false
-        (button :class "${s.isDefault ? "active" : "inactive"} NoRemove"
-          :onclick `pactl set-default-sink ${s.name}`
-          :tooltip "${s.description}"
-          :width 75
-          :height 75
-          (image
-            ; :icon "${s.icon}"
-            ; :icon-size "dialog"
-            :path "assets/icons/devices/${
-              s.icon == "audio-headset-bluetooth" ? "audio-earbuds" :
-              s.icon == "audio-speakers" ? "audio-speakers" :
-              "media-tape"
-            }.svg"
-            :image-height 42
+        :spacing 10
+        (eventbox
+          :cursor "pointer"
+          (button :class "${s.isDefault ? "active" : "inactive"} NoRemove"
+            :onclick `pactl set-default-sink ${s.name}`
+            :tooltip "${s.description}"
+            :width 75
+            :height 75
+            (image
+              ; :icon "${s.icon}"
+              ; :icon-size "dialog"
+              :path "assets/icons/devices/${
+                s.icon == "audio-headset-bluetooth" ? "audio-earbuds" :
+                s.icon == "audio-speakers" ? "audio-speakers" :
+                "media-tape"
+              }.svg"
+              :image-height 42
+            )
           )
         )
         (box
@@ -193,19 +198,24 @@
           :valign "end"
           (box :space-evenly false
             (label :class "green" :text "${s.volume}")
-            (scale
+            (eventbox
               :hexpand true
-              :class "low-vis paddingleft"
-              :round-digits 0
-              :min 0
-              :max 101
-              :value "${s.volume}"
-              :onchange `pactl set-sink-volume ${s.name} {}%`
+              :cursor "pointer"
+              (scale
+                :hexpand true
+                :class "low-vis paddingleft"
+                :round-digits 0
+                :min 0
+                :max 101
+                :value "${s.volume}"
+                :onchange `pactl set-sink-volume ${s.name} {}%`
+              )
             )
           )
           (eventbox
             :halign "start"
             :onclick `pactl set-sink-mute ${s.name} toggle`
+            :cursor "pointer"
             (image
               :image-width 24
               :path "assets/icons/media/volume-${s.isMute ? "mute" : "high"}.svg"
@@ -279,6 +289,7 @@
             )
             (eventbox
               :visible "${p.canQuit}"
+              :cursor "pointer"
               :onhover `eww update hoveredClose=true`
               :onhoverlost `eww update hoveredClose=false`
               :onclick `dbus-send \
@@ -339,6 +350,7 @@
               (eventbox
                 :onhover `eww update hoveredSeek=true`
                 :onhoverlost `eww update hoveredSeek=false`
+                :cursor "${!(p.canSeek) || p.lengthHMS == "live" ? "" : "pointer"}"
                 (scale
                   :class "${!(p.canSeek) || p.lengthHMS == "live" ? "inactive" : ""}"
                   :max 101
@@ -405,6 +417,7 @@
       :spacing 10
       (eventbox
         :onclick `playerctl --player=${instance} previous`
+        :cursor "${canGoPrevious ? "pointer" : ""}"
         (image
           :fill-svg "${canGoPrevious ? "#cdd6f4" : "#45475a"}"
           :image-height 18
@@ -414,6 +427,7 @@
       ;; playbackStatus 0 playing, 1 paused, 2 stopped
       (eventbox
         :onclick `playerctl --player=${instance} play-pause`
+        :cursor "${canPlay ? "pointer" : ""}"
         (image
           :fill-svg "${canPlay ? "#cdd6f4" : "#45475a"}"
           :image-height 18
@@ -422,6 +436,7 @@
       )
       (eventbox
         :onclick `playerctl --player=${instance} next`
+        :cursor "${canGoNext ? "pointer" : ""}"
         (image
           :fill-svg "${canGoNext ? "#cdd6f4" : "#45475a"}"
           :image-height 18
@@ -436,6 +451,7 @@
       ;; Loop <0 unsupported, 0 none, 1 track, 2 playlist
       ;; Shuffle <0 Unsupported, 0 not shuffled, 1 shuffled
       (eventbox
+        :cursor "${loop >= 0 ? "pointer" : ""}"
         :onclick `playerctl --player=${instance} loop ${
           loop == 0 ? "track" :
           loop == 1 ? "playlist" :
@@ -452,6 +468,7 @@
         )
       )
       (eventbox
+        :cursor "${shuffle >= 0 ? "pointer" : ""}"
         :onclick `playerctl --player=${instance} shuffle ${
           shuffle == 1 ? "off" :
           "on"
@@ -487,6 +504,7 @@
         (eventbox
           ; :onclick `pactl move-sink-input ${pulseAudioID} ${s.name}`
           ; Above is MPRIS sink; below moves any sink that belongs to the same pid(ie all firefox tabs)
+          :cursor "pointer"
           :onclick `scripts/sinkByPid.sh move ${pulseAudioID} ${s.name}`
           :tooltip "${s.description}"
           (image
@@ -505,6 +523,7 @@
     (eventbox
       :onhover `eww update playerVolumeIsHovered=true`
       :onhoverlost `eww update playerVolumeIsHovered=false`
+      ; :cursor "pointer"
       :visible "${sinkId != 0}"
       (box
         :space-evenly false
@@ -512,6 +531,7 @@
           ; :onclick `pactl set-sink-input-mute ${pulseAudioID}`
           ; Above is MPRIS sink; below moves any sink that belongs to the same pid(ie all firefox tabs)
           :onclick `scripts/sinkByPid.sh mute ${pulseAudioID}`
+          :cursor "pointer"
           (box :space-evenly false :valign "center"
             (image
               :class "paddingleft paddingright"
@@ -531,13 +551,16 @@
           :transition "slideleft"
           :reveal "${playerVolumeIsHovered && playerIsHovered}"
           :duration "1000ms"
-          (scale
-            :class "low-vis marginright"
-            :width 150
-            :value playerVolume
-            :onchange `pactl set-sink-input-volume ${pulseAudioID} {}%`
-            :max 101
-            :min 0
+          (eventbox
+            :cursor "pointer"
+            (scale
+              :class "low-vis marginright"
+              :width 150
+              :value playerVolume
+              :onchange `pactl set-sink-input-volume ${pulseAudioID} {}%`
+              :max 101
+              :min 0
+            )
           )
         )
       )
@@ -561,6 +584,7 @@
         (eventbox
           :onclick `pactl move-sink-input ${pulseAudioID} ${s.name}`
           :tooltip "${s.description}"
+          :cursor "pointer"
           (image
             :class "paddingright"
             :image-height 16
@@ -579,6 +603,7 @@
       :hexpand true
       (eventbox
         :onclick `pactl set-sink-input-mute ${pulseAudioID} toggle`
+        :cursor "pointer"
         (box :space-evenly false :valign "center"
           (image
             :class "paddingleft paddingright"
@@ -594,6 +619,8 @@
           )
         )
       )
+      (eventbox
+        :cursor "pointer"
         (scale
           :class "low-vis marginright marginleft margintop"
           :hexpand true
@@ -602,6 +629,7 @@
           :max 101
           :min 0
         )
+      )
 
     )
   )

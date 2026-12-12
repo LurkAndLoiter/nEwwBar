@@ -59,6 +59,7 @@
 (defwidget micButton []
   (box
     (eventbox
+      :cursor "pointer"
       :onhover `eww update hover_state="micPanel"`
       :onclick `pactl set-source-mute "$(pactl get-default-source)" toggle`
       :onrightclick `eww update micPanel=${!(micPanel)}`
@@ -102,6 +103,8 @@
     )
     (for source in audioMonitors
       (eventbox
+        :cursor "pointer"
+        :onclick `pactl set-default-source ${source.source}`
         ; Do not display Virtual 'Monitors' of sources.
         :visible "${!(matches(source.name, "^Monitor"))}"
         :height 42
@@ -128,10 +131,14 @@
             :xalign 0
             :text "${source.name}"
           )
-          (label
-            :class 'marginright${source.mute ? " red" : ""}'
-            :xalign 1
-            :text "${source.mute ? "Muted" : source.volume}"
+          (eventbox
+            :cursor "pointer"
+            :onclick `pactl set-source-mute "${source.source}" toggle`
+            (label
+              :class 'marginright${source.mute ? " red" : ""}'
+              :xalign 1
+              :text "${source.mute ? "Muted" : source.volume}"
+            )
           )
         )
       )

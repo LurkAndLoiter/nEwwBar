@@ -82,8 +82,9 @@
     (for mon in monitorList
       (eventbox
         :visible "${monitor != mon}"
+        :cursor "pointer"
         :tooltip "Move bar to ${mon}"
-        :onclick `eww close-all && eww open-many wifiPanel micPanel bluetoothPanel audioPanel powerPanel bar --arg monitor=${mon}`
+        :onclick `eww close-all && eww open-many networkPanel micPanel bluetoothPanel audioPanel powerPanel bar --arg monitor=${mon}`
         (image
           :image-height 16
           :path "assets/icons/swapMon.svg"
@@ -110,7 +111,7 @@
               :anchor "top center")
   (eventbox
     :class "bar-swiper"
-    :onscroll `eww close barMin && eww open-many audioPanel micPanel bluetoothPanel wifiPanel powerPanel bar --arg monitor=${monitor}`
+    :onscroll `eww close barMin && eww open-many audioPanel micPanel bluetoothPanel networkPanel powerPanel bar --arg monitor=${monitor}`
   )
 )
 
@@ -134,6 +135,7 @@
         :spacing 5
         (eventbox
           :class "large"
+          :cursor "pointer"
           :onclick `eww open --toggle leftPanel --arg monitor=${monitor}`
           "󰍜"
         )
@@ -155,8 +157,9 @@
         (audioButton)
         (micButton)
         (bluetoothButton)
-        (wifiButton)
+        (networkButton)
         (eventbox
+          :cursor "pointer"
           :onhover `eww update hover_state=""`
           :onclick `eww open --toggle rightPanel --arg monitor=${monitor}`
           (dateStyled)
@@ -216,7 +219,7 @@
           :orientation "v"
           :vexpand true
           :space-evenly false
-          (box :class "btns-box" :hexpand true :space-evenly true
+          (box :class "btns-box" :hexpand true :space-evenly true :spacing 10
             (button
               :onclick `eww update networkIndex=0`
               :class "inactive"

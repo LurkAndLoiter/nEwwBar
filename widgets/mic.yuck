@@ -96,7 +96,7 @@
     :orientation "v"
     :space-evenly false
     :spacing 10
-    :class {(hover_state == "micPanel" || micPanel) ? "base-box" : "hide-box"}
+    :class "panel-box"
     (image
       :image-width 1
       :path "assets/blankSpacer.svg"

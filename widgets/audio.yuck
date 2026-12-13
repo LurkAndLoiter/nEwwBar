@@ -152,7 +152,7 @@
 (defwidget audio []
   (box
     :orientation "v"
-    :class {(hover_state == "audioPanel" || audioPanel) ? "base-box" : "hide-box"}
+    :class "panel-box"
     :space-evenly false
     (audioDevices)
     (box

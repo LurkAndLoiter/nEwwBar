@@ -187,22 +187,24 @@ tooltip {
   padding: 0 10px;
 }
 
-/* Box container of bar */
-.base-box {
+/* panel */
+.panel-box {
   background-color: $Mantle;
-  // background-color: transparent;
   border-radius: 0 0 10px 10px;
   margin: 0 10px 0 0;
   padding: 30px 10px 15px 10px;
 }
 
-.hide-box {
-  background-color: transparent;
-  margin: 0 10px 0 0;
-  padding: 30px 10px 15px 10px;
+/* Boxes inside of panel */
+.panel {
+  background-color: $Base;
+  border-radius: 10px;
+  border: 1px solid $Surface2;
+  padding: 10px 15px 5px;
+  margin: 10px 0 0;
 }
 
-/* Base of panels */
+/* Base of side panels */
 .window {
   margin: 5px 0 32px;
   padding: 15px;
@@ -216,15 +218,6 @@ tooltip {
   &.left {
     border-radius: 0 30px 30px 0;
   }
-}
-
-/* Boxes inside of panel */
-.panel {
-  background-color: $Base;
-  border-radius: 10px;
-  border: 1px solid $Surface2;
-  padding: 10px 15px 5px;
-  margin: 10px 0 0;
 }
 
 /* Wide button */

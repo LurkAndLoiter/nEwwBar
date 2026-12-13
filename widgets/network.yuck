@@ -210,7 +210,7 @@
 (defwidget wifi []
   (box
     :orientation "v"
-    :class {(hover_state == "networkPanel" || networkPanel) ? "base-box" : "hide-box"}
+    :class "panel-box"
     :space-evenly false
     :spacing 10
     (box

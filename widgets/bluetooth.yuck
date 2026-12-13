@@ -106,7 +106,7 @@
     :orientation "v"
     :space-evenly false
     :spacing 10
-    :class {(hover_state == "bluetoothPanel" || bluetoothPanel) ? "base-box" : "hide-box"}
+    :class "panel-box"
     (bluetoothAdapter)
     (bluetoothDevices)
   )

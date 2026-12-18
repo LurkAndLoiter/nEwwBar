@@ -236,11 +236,10 @@
             :transition "${networkIndex == 0 ? "slideleft": "slideright"}"
             :same-size true
             (bluetooth)
-            (wifi)
+            (network :monitor monitor)
           )
         )
       )
     )
   )
 )
-

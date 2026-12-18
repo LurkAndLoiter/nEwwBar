@@ -75,9 +75,8 @@
     :onclick "bluetoothctl power ${adapter.Powered ? "off" : "on"}"
     :onrightclick `eww update bluetoothPanel=${!(bluetoothPanel)}`
     (image
-      :path "assets/icons/bluetooth.svg"
       :image-height 24
-      :fill-svg "${adapter.Powered ? "#89b4fa" : "#45475a"}"
+      :path "assets/icons/bluetooth${adapter.Powered ? "": "-disabled"}.svg"
     )
   )
 )

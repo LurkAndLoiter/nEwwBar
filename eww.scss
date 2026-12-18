@@ -113,6 +113,10 @@ $highlight: $Red;
   color: $Red;
 }
 
+.greenBox {
+  background-color: $Green;
+}
+
 .redBox {
   background-color: $Red;
 }
@@ -202,6 +206,14 @@ tooltip {
   border: 1px solid $Surface2;
   padding: 10px 15px 5px;
   margin: 10px 0 0;
+}
+
+.popup {
+  background-color: $Base;
+  border-radius: 10px;
+  border: 1px solid $highlight;
+  padding: 10px;
+  margin: 10px;
 }
 
 /* Base of side panels */

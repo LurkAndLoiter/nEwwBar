@@ -35,8 +35,8 @@ static const guint8 STRENGTH_THRESHOLDS[] = { 20, 35, 50, 70 };
 static GDBusConnection *bus;
 static GMainLoop *loop;
 static guint debounce_id = 0;
-static GHashTable *known_ssids;          /* SSID string -> true */
-static GHashTable *active_aps;           /* active AP path -> last emitted strength (guint) */
+static GHashTable *known_ssids;
+static GHashTable *active_aps;
 
 /* ---------- helpers ---------- */
 
@@ -50,6 +50,12 @@ static gchar *ssid_from_ay(GVariant *ay)
 }
 
 static GVariant *props_get(const char *path, const char *iface, const char *prop)
+/* nm-listener.c – lightweight event-driven NetworkManager D-Bus listener
+ * Emits JSON for Wired + Wireless devices, APs (SSID/freq/strength/connected/known)
+ * and known connection status. No polling after startup. Debounced + strength thresholds.
+ *
+ * Build: gcc -O2 -Wall -o nm-listener nm-listener.c $(pkg-config --cflags --libs gio-2.0)
+ */
 {
     GError *err = NULL;
     GVariant *ret = g_dbus_connection_call_sync(
@@ -226,14 +232,17 @@ static void emit_json(void)
                     GVariant *ssid_v = props_get(ap_path, AP_IFACE, "Ssid");
                     GVariant *freq_v = props_get(ap_path, AP_IFACE, "Frequency");
                     GVariant *str_v  = props_get(ap_path, AP_IFACE, "Strength");
+                    GVariant *uuid_v  = props_get(ap_path, AP_IFACE, "HwAddress");
                     if (!ssid_v) {
                         g_clear_pointer(&freq_v, g_variant_unref);
                         g_clear_pointer(&str_v, g_variant_unref);
+                        g_clear_pointer(&uuid_v, g_variant_unref);
                         continue;
                     }
                     gchar *ssid = ssid_from_ay(ssid_v);
                     guint32 freq = freq_v ? g_variant_get_uint32(freq_v) : 0;
                     guint8 strength = str_v ? g_variant_get_byte(str_v) : 0;
+                    const gchar *uuid = g_variant_get_string(uuid_v, NULL);
                     gboolean connected = (strcmp(ap_path, active_path) == 0);
                     gboolean known = g_hash_table_contains(known_ssids, ssid);
 
@@ -248,6 +257,8 @@ static void emit_json(void)
                     first_ap = FALSE;
                     g_string_append(js, "{\"id\":");
                     append_json_string(js, ssid);
+                    g_string_append(js, ",\"uuid\":");
+                    append_json_string(js, uuid);
                     g_string_append_printf(js,
                         ",\"frequency\":%u,\"strength\":%u,\"connected\":%s,\"known\":%s}",
                         freq, strength,
@@ -256,6 +267,7 @@ static void emit_json(void)
 
                     g_free(ssid);
                     g_variant_unref(ssid_v);
+                    g_variant_unref(uuid_v);
                     g_clear_pointer(&freq_v, g_variant_unref);
                     g_clear_pointer(&str_v, g_variant_unref);
                 }

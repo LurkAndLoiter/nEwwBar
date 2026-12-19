@@ -164,14 +164,28 @@
               :y -1
               :height 0
               :anchor "top right")
-  (eventbox
-    :onhover `eww update hover_state="networkPanel"`
-    :onhoverlost `eww update hover_state=""`
-    (revealer
-      :transition "slidedown"
-      :reveal {hover_state == "networkPanel" || networkPanel}
-      :duration "600ms"
-      (network :monitor monitor)
+  ;; DEVELOPMENT BandAid; box + first eventbox;
+  ;; When EWW reloads it does not maintain load order; EWW has no z-index
+  ;; This can lead to Panels opening above the bar.
+  ;; though the panels are 0px height in GTK they can still trigger hoverloss
+  ;; events. This workaround will forcably reload panels with hacky z-index.
+  ;; You should only ever see this reload when EWW reloads on config change save
+  (box
+    :space-evenly false
+    :orientation "v"
+    (eventbox
+      :height 1
+      :onhover `eww close-all && ${barLaunch} --arg monitor=${monitor}`
+    )
+    (eventbox
+      :onhover `eww update hover_state="networkPanel"`
+      :onhoverlost `eww update hover_state=""`
+      (revealer
+        :transition "slidedown"
+        :reveal {hover_state == "networkPanel" || networkPanel}
+        :duration "600ms"
+        (network :monitor monitor)
+      )
     )
   )
 )

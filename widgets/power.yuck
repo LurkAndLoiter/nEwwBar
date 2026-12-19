@@ -66,65 +66,79 @@
               :x 5 ;compensates for trayend eventbox
               :height 0
               :anchor "top right")
-  (eventbox
-    :onhover `eww update hover_state="powerPanel"`
-    :onhoverlost `eww update hover_state=""`
-    (revealer
-      :transition "slidedown"
-      :reveal {hover_state == "powerPanel" || powerPanel}
-      :duration "600ms"
-      (box
-        :orientation "v"
-        :space-evenly false
-        :halign "end"
-        :spacing 10
-        :class "panel-box"
-        (eventbox
-          :cursor "pointer"
-          :onclick `hyprctl dispatch "hl.exec_cmd(\\"hyprshutdown -t 'Rebooting...' --post-cmd 'systemctl reboot'\\")"`
-          :tooltip "Reboot"
-          :timeout "20s"
-          (image
-            :path "assets/reboot.svg"
-            :image-height 24
+  ;; DEVELOPMENT BandAid; box + first eventbox;
+  ;; When EWW reloads it does not maintain load order; EWW has no z-index
+  ;; This can lead to Panels opening above the bar.
+  ;; though the panels are 0px height in GTK they can still trigger hoverloss
+  ;; events. This workaround will forcably reload panels with hacky z-index.
+  ;; You should only ever see this reload when EWW reloads on config change save
+  (box
+    :space-evenly false
+    :orientation "v"
+    (eventbox
+      :height 1
+      :onhover `eww close-all && ${barLaunch} --arg monitor=${monitor}`
+    )
+    (eventbox
+      :onhover `eww update hover_state="powerPanel"`
+      :onhoverlost `eww update hover_state=""`
+      (revealer
+        :transition "slidedown"
+        :reveal {hover_state == "powerPanel" || powerPanel}
+        :duration "600ms"
+        (box
+          :orientation "v"
+          :space-evenly false
+          :halign "end"
+          :spacing 10
+          :class "panel-box"
+          (eventbox
+            :cursor "pointer"
+            :onclick `hyprctl dispatch "hl.exec_cmd(\\"hyprshutdown -t 'Rebooting...' --post-cmd 'systemctl reboot'\\")"`
+            :tooltip "Reboot"
+            :timeout "20s"
+            (image
+              :path "assets/reboot.svg"
+              :image-height 24
+            )
           )
-        )
-        (eventbox
-          :cursor "pointer"
-          :onclick `eww close-all && hyprshutdown -t 'Logging Out...' &`
-          :tooltip "Logout"
-          :timeout "20s"
-          (image
-            :path "assets/logout.svg"
-            :image-height 24
+          (eventbox
+            :cursor "pointer"
+            :onclick `eww close-all && hyprshutdown -t 'Logging Out...' &`
+            :tooltip "Logout"
+            :timeout "20s"
+            (image
+              :path "assets/logout.svg"
+              :image-height 24
+            )
           )
-        )
-        (eventbox
-          :cursor "pointer"
-          :onclick `hyprlock &`
-          :tooltip "Lock Screen"
-          (image
-            :path "assets/lock.svg"
-            :image-height 24
+          (eventbox
+            :cursor "pointer"
+            :onclick `hyprlock &`
+            :tooltip "Lock Screen"
+            (image
+              :path "assets/lock.svg"
+              :image-height 24
+            )
           )
-        )
-        (eventbox
-          :cursor "pointer"
-          :onclick `eww close-all && hyprshutdown -t 'Exiting Hyprland...' &`
-          :tooltip "Exit Hyprland"
-          :timeout "20s"
-          (image
-            :path "assets/exitDisplay.svg"
-            :image-height 24
+          (eventbox
+            :cursor "pointer"
+            :onclick `eww close-all && hyprshutdown -t 'Exiting Hyprland...' &`
+            :tooltip "Exit Hyprland"
+            :timeout "20s"
+            (image
+              :path "assets/exitDisplay.svg"
+              :image-height 24
+            )
           )
-        )
-        (eventbox
-          :cursor "pointer"
-          :onclick `hyprctl reload &`
-          :tooltip "Reload Hyprland"
-          (image
-            :path "assets/reload.svg"
-            :image-height 24
+          (eventbox
+            :cursor "pointer"
+            :onclick `hyprctl reload &`
+            :tooltip "Reload Hyprland"
+            (image
+              :path "assets/reload.svg"
+              :image-height 24
+            )
           )
         )
       )

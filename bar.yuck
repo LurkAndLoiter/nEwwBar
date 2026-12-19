@@ -39,6 +39,16 @@
 ;; "If we listen to each other's hearts. We'll find we're never too far apart."
 ;; ____________________________________________________________________________
 
+;; DEVELOPMENT BandAid; barLaunch;
+;; When EWW reloads it does not maintain load order; EWW has no z-index
+;; This can lead to Panels opening above the bar.
+;; though the panels are 0px height in GTK they can still trigger hoverloss
+;; events. This workaround will forcably reload panels with hacky z-index.
+;; You should only ever see this reload when EWW reloads on config change save
+;; this will open from left to right, with every window being drawn above the
+;; prior. As long as bar is last opened all should be under bar.
+(defvar barLaunch 'eww close-all && eww open-many audioPanel micPanel bluetoothPanel networkPanel powerPanel bar')
+
 (deflisten Date
   :initial "{}"
   `bin/date_simple`
@@ -84,7 +94,7 @@
         :visible "${monitor != mon}"
         :cursor "pointer"
         :tooltip "Move bar to ${mon}"
-        :onclick `eww close-all && eww open-many audioPanel micPanel bluetoothPanel networkPanel powerPanel bar --arg monitor=${mon}`
+        :onclick `eww close-all && ${barLaunch} --arg monitor=${mon}`
         (image
           :image-height 16
           :path "assets/icons/swapMon.svg"
@@ -105,7 +115,7 @@
               :anchor "top center")
   (eventbox
     :class "bar-swiper"
-    :onscroll `eww close barMin && eww open-many audioPanel micPanel bluetoothPanel networkPanel powerPanel bar --arg monitor=${monitor}`
+    :onscroll `eww close barMin && ${barLaunch} --arg monitor=${monitor}`
   )
 )
 

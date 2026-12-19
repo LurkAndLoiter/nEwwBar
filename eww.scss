@@ -185,7 +185,6 @@ tooltip {
 /* Box container of bar */
 .bar-box {
   background-color: $Mantle;
-  // background-color: transparent;
   border-radius: 10px;
   margin: 0 10px;
   padding: 0 10px;
@@ -195,15 +194,16 @@ tooltip {
 .panel-box {
   background-color: $Mantle;
   border-radius: 0 0 10px 10px;
+  box-shadow: -1px -1px 5px 0px $Base inset;
   margin: 0 10px 0 0;
-  padding: 30px 10px 15px 10px;
+  padding: 10px 10px 15px 10px;
 }
 
 /* Boxes inside of panel */
 .panel {
   background-color: $Base;
   border-radius: 10px;
-  border: 1px solid $Surface2;
+  box-shadow: -1px -1px 5px 0px $Surface2 inset;
   padding: 10px 15px 5px;
   margin: 10px 0 0;
 }
@@ -280,7 +280,7 @@ button {
   font-size: 32px;
   text-shadow: 1px 1px $Crust;
   border-radius: 2px;
-  transition: all 0.5s;
+  transition: color 0.5s, background-image 0.5s, box-shadow 0.2s;
 
   &.active {
     color: rgba($Red, 1);
@@ -288,6 +288,7 @@ button {
 
     &:hover:not(.NoRemove) {
       color: $Text;
+      box-shadow: 1px 1px 5px 0px $Base inset;
       background-image: linear-gradient(0deg, $Red 3%, transparent 15%);
     }
   }
@@ -297,6 +298,7 @@ button {
 
     &:hover:not(.NoRemove) {
       color: $Red;
+      box-shadow: 1px 1px 5px 0px $Base inset;
       background-image: linear-gradient(0deg, $Green 3%, transparent 15%);
     }
     &.power {

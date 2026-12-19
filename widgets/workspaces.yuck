@@ -55,28 +55,23 @@
 (defwidget workspaces []
   (box
     (for w in workspaces
-      (eventbox
-        :cursor "pointer"
-        :visible "${w.WorkspaceID <= 6}"
-        :tooltip "${w.WorkspaceID}"
-        :onclick `hyprctl dispatch 'hl.dsp.focus({ workspace = ${w.WorkspaceID} })'`
-        (literal
-          :valign "center"
-          :class "paddingleft paddingright"
-          :content
-          {
-            w.WorkspaceID == focusedID ?
-              '(image
-                :image-height 24
-                :path "assets/circle_active.svg")' :
-              w.hasWindows ?
-                '(image
-                  :image-height 24
-                  :path "assets/circle_inactive.svg")' :
-                '(image
-                  :image-height 24
-                  :path "assets/circle_none.svg")'
-          }
+      (box
+        :class "paddingleft paddingright"
+        (eventbox
+          :cursor "pointer"
+          :visible "${w.WorkspaceID <= 6}"
+          :tooltip "${w.WorkspaceID}"
+          :onclick `hyprctl dispatch 'hl.dsp.focus({ workspace = ${w.WorkspaceID} })'`
+          (image
+            :image-width 24
+            :path 'assets/circle_${
+                w.WorkspaceID == focusedID
+              ? "active"
+              : w.hasWindows
+              ? "inactive"
+              : "none"
+            }.svg'
+          )
         )
       )
     )

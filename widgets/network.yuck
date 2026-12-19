@@ -190,6 +190,7 @@
   )
 )
 
+(defvar wifiScanning false)
 
 (defwidget network [monitor]
   (box
@@ -233,10 +234,14 @@
             :width 75
             :height 75
             :class "inactive"
-            :onclick `nmcli device wifi rescan ifname ${jq(NetworkMonitor, '.[]? | select(.type == "Wireless") | .interface')}`
+            :onclick `eww update wifiScanning=true && \
+              nmcli device wifi rescan ifname ${jq(NetworkMonitor, '.[]? | select(.type == "Wireless") | .interface')} && \
+              sleep 4; \
+              eww update wifiScanning=false`
+            :timeout "10s"
             (image
               :image-height 42
-              :path "assets/icons/wifi/scan-off.gif"
+              :path 'assets/icons/wifi/scan-${wifiScanning ? "large" : "off"}.gif'
             )
           )
         )

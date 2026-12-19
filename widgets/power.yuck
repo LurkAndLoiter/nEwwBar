@@ -61,13 +61,11 @@
 (defwindow powerPanel [monitor]
   :monitor monitor
   :stacking "fg"
-  :geometry (
-    geometry
-      :y -25
-      :x 5 ;compensates for trayend eventbox
-      :height 20
-      :anchor "top right"
-  )
+  :geometry (geometry
+              :y -1
+              :x 5 ;compensates for trayend eventbox
+              :height 0
+              :anchor "top right")
   (eventbox
     :onhover `eww update hover_state="powerPanel"`
     :onhoverlost `eww update hover_state=""`

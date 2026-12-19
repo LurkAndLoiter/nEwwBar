@@ -84,7 +84,7 @@
         :visible "${monitor != mon}"
         :cursor "pointer"
         :tooltip "Move bar to ${mon}"
-        :onclick `eww close-all && eww open-many networkPanel micPanel bluetoothPanel audioPanel powerPanel bar --arg monitor=${mon}`
+        :onclick `eww close-all && eww open-many audioPanel micPanel bluetoothPanel networkPanel powerPanel bar --arg monitor=${mon}`
         (image
           :image-height 16
           :path "assets/icons/swapMon.svg"
@@ -93,12 +93,6 @@
     )
   )
 )
-
-;(defwidget dateStyled []
-;  (box :space-evenly false
-;    (label :text "${Date.DayOfWeek} ${Date.H}:${Date.M}")
-;  )
-;)
 
 (defwindow barMin [monitor]
   :monitor monitor

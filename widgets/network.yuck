@@ -161,7 +161,8 @@
   :stacking "fg"
   :geometry (geometry
               :width 500
-              :y -25
+              :y -1
+              :height 0
               :anchor "top right")
   (eventbox
     :onhover `eww update hover_state="networkPanel"`

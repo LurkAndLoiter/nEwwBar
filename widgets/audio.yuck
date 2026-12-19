@@ -369,7 +369,7 @@
               (eventbox
                 :onhover `eww update hoveredSeek=true`
                 :onhoverlost `eww update hoveredSeek=false`
-                :cursor "${!(p.canSeek) || p.lengthHMS == "live" ? "" : "crosshair"}"
+                :cursor "${!(p.canSeek) || p.lengthHMS == "live" ? "no-drop" : "crosshair"}"
                 (scale
                   :class "${!(p.canSeek) || p.lengthHMS == "live" ? "inactive" : ""}"
                   :max 101
@@ -436,7 +436,7 @@
       :spacing 10
       (eventbox
         :onclick `playerctl --player=${instance} previous`
-        :cursor "${canGoPrevious ? "pointer" : ""}"
+        :cursor "${canGoPrevious ? "pointer" : "no-drop"}"
         (image
           :fill-svg "${canGoPrevious ? "#cdd6f4" : "#45475a"}"
           :image-height 18
@@ -446,7 +446,7 @@
       ;; playbackStatus 0 playing, 1 paused, 2 stopped
       (eventbox
         :onclick `playerctl --player=${instance} play-pause`
-        :cursor "${canPlay ? "pointer" : ""}"
+        :cursor "${canPlay ? "pointer" : "no-drop"}"
         (image
           :fill-svg "${canPlay ? "#cdd6f4" : "#45475a"}"
           :image-height 18
@@ -455,7 +455,7 @@
       )
       (eventbox
         :onclick `playerctl --player=${instance} next`
-        :cursor "${canGoNext ? "pointer" : ""}"
+        :cursor "${canGoNext ? "pointer" : "no-drop"}"
         (image
           :fill-svg "${canGoNext ? "#cdd6f4" : "#45475a"}"
           :image-height 18
@@ -470,7 +470,7 @@
       ;; Loop <0 unsupported, 0 none, 1 track, 2 playlist
       ;; Shuffle <0 Unsupported, 0 not shuffled, 1 shuffled
       (eventbox
-        :cursor "${loop >= 0 ? "pointer" : ""}"
+        :cursor "${loop >= 0 ? "pointer" : "no-drop"}"
         :onclick `playerctl --player=${instance} loop ${
           loop == 0 ? "track" :
           loop == 1 ? "playlist" :
@@ -487,7 +487,7 @@
         )
       )
       (eventbox
-        :cursor "${shuffle >= 0 ? "pointer" : ""}"
+        :cursor "${shuffle >= 0 ? "pointer" : "no-drop"}"
         :onclick `playerctl --player=${instance} shuffle ${
           shuffle == 1 ? "off" :
           "on"

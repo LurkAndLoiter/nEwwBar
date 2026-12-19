@@ -442,6 +442,7 @@
       )
     )
     (input
+      :cursor "text"
       :hexpand true
       :class "panel"
       :value "Password..."

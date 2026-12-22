@@ -213,6 +213,7 @@
             :width 75
             :height 75
             :class {wifiIsOn ? "active" : "inactive" }
+            :timeout "3s"
             :onclick `eww update wifiIsOn=${!wifiIsOn} rfkillIsHovered=false && rfkill toggle wlan &`
             (image
               :image-height 42

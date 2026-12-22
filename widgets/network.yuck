@@ -291,13 +291,16 @@
           (literal
             :halign "center"
             :valign "center"
-            :content "(image :image-height 32 :path 'assets/icons/wifi/${
-                network.strength > 70 ? "full"
-              : network.strength > 50 ? "high"
-              : network.strength > 35 ? "mid"
-              : network.strength > 20 ? "low"
-              : "none"
-            }.svg')"
+            :content "(image
+              :image-height 32
+              :tooltip '${network.strength}'
+              :path 'assets/icons/wifi/${
+                  network.strength > 70 ? "full"
+                : network.strength > 50 ? "high"
+                : network.strength > 35 ? "mid"
+                : network.strength > 20 ? "low"
+                : "none"
+              }.svg')"
           )
           (label
             :yalign 1

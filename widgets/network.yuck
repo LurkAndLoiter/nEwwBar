@@ -42,12 +42,35 @@
 
 (deflisten NetworkMonitor
   :initial '[
-  {"interface":"eno1","type":"Wired","state":100,"connections":[
-      {"id":"Ethernet","connected":true}
-    ]},
-  {"interface":"wlan0","type":"Wireless","state":30,"connections":[
-      {"id":"Example","uuid":"01:23:45:AB:CD:EF","frequency":5180,"strength":84,"connected":false,"known":true,"secured":true},
-    ]}
+    {
+      "interface":"eno1",
+      "type":"Wired",
+      "state":100,
+      "connections":
+      [
+        {
+          "id":"Ethernet",
+          "connected":true
+        }
+      ]
+    },
+    {
+      "interface":"wlan0",
+      "type":"Wireless",
+      "state":30,
+      "connections":
+      [
+        {
+          "id":"Example",
+          "uuid":"01:23:45:AB:CD:EF",
+          "frequency":5180,
+          "strength":84,
+          "connected":false,
+          "known":true,
+          "secured":true
+        },
+      ]
+    }
   ]'
   `bin/network_monitor`
 )
@@ -116,19 +139,26 @@
   (eventbox
     :onclick `nmcli connection down ${id}`
     :tooltip "Disconnect ${id}"
-    (literal
-      :valign "center"
-      :halign "center"
-      :content "(image :image-width 24 :path 'assets/icons/wifi/${
-          state == 20 ? "disabled.svg"
-        : state == 10 ? "../missing.svg"
-        : state != 100 ? "scan-small.gif"
-        : strength > 70 ? "full.svg"
-        : strength > 50 ? "high.svg"
-        : strength > 35 ? "mid.svg"
-        : strength > 20 ? "low.svg"
-        : "none.svg"
-      }')"
+    (image
+      :image-width 24
+      :path
+      {
+        state == 20
+        ? "assets/icons/wifi/disabled.svg"
+        : state == 10
+        ? "assets/icons/missing.svg"
+        : state != 100
+        ? "assets/icons/wifi/scan-small.gif"
+        : strength > 70
+        ? "assets/icons/wifi/full.svg"
+        : strength > 50
+        ? "assets/icons/wifi/high.svg"
+        : strength > 35
+        ? "assets/icons/wifi/mid.svg"
+        : strength > 20
+        ? "assets/icons/wifi/low.svg"
+        : "assets/icons/wifi/none.svg"
+      }
     )
   )
 )
@@ -138,12 +168,14 @@
   (eventbox
     :onclick `nmcli connection ${connected ? "down" : "up"} ${id}`
     :tooltip {connected ? "Disconnect ${id}" : "Connect ${id}"}
-    (literal
-      :valign "center"
-      :halign "center"
-      :content "(image :image-width 24 :path 'assets/icons/wifi/${
-        state == 100 ? "ethernet.svg" : "ethernet-disabled.svg"
-      }')"
+    (image
+      :image-width 24
+      :path
+      {
+        state == 100
+        ? "assets/icons/wifi/ethernet.svg"
+        : "assets/icons/wifi/ethernet-disabled.svg"
+      }
     )
   )
 )
@@ -213,12 +245,13 @@
             :width 75
             :height 75
             :class {wifiIsOn ? "active" : "inactive" }
-            :timeout "3s"
-            :onclick `eww update wifiIsOn=${!wifiIsOn} rfkillIsHovered=false && rfkill toggle wlan &`
+            :timeout "10s"
+            :onclick `eww update wifiIsOn=${!wifiIsOn} && eww update rfkillIsHovered=false && rfkill toggle wlan &`
             (image
               :image-height 42
-              :path {
-                  (wifiIsOn && rfkillIsHovered)
+              :path
+              {
+                (wifiIsOn && rfkillIsHovered)
                 ? 'assets/icons/wifi/rfkill-red.svg'
                 : (!wifiIsOn && rfkillIsHovered)
                 ? 'assets/icons/wifi/rfkill-green.svg'
@@ -242,7 +275,12 @@
             :timeout "10s"
             (image
               :image-height 42
-              :path 'assets/icons/wifi/scan-${wifiScanning ? "large" : "off"}.gif'
+              :path
+              {
+                wifiScanning
+                ? 'assets/icons/wifi/scan-large.gif'
+                : 'assets/icons/wifi/scan-off.gif'
+              }
             )
           )
         )
@@ -338,35 +376,51 @@
         :height 42
         :onhover `eww update networkHover='${network.uuid}'`
         :onhoverlost `eww update networkHover=''`
-        :class {
-            (network.known && network.connected) ? "btns-bar active enabled"
-          : (network.known) ? "btns-bar enabled"
+        :class
+        {
+          network.known
+          ? network.connected
+            ? "btns-bar active enabled"
+            : "btns-bar enabled"
           : "btns-bar disabled"
         }
-        :onclick "${network.known ? `nmcli connection ${network.connected ? 'down' : 'up'} '${network.id}'` : ""}"
-        :cursor {network.known ? "pointer" : ""}
-        :tooltip {
-              (network.known && !network.connected) ? "Connect"
-            : (network.known && network.connected) ? "Disconnect"
-            : ""
+        ; :onclick "${network.known ? `nmcli connection ${network.connected ? 'down' : 'up'} '${network.id}'` : ""}"
+        :onclick
+        {
+          network.known
+          ? network.connected
+            ? `nmcli connection down '${network.id}'`
+            : `nmcli connection up '${network.id}'`
+          : ""
+        }
+        :cursor {network.known ? "pointer" : "default"}
+        :tooltip
+        {
+          network.known
+          ? network.connected
+            ? "Disconnect from ${network.id}"
+            : "Connect to ${network.id}"
+          : ""
         }
         (box
           :space-evenly false
           :class "marginleft"
           :hexpand false
-          (literal
-            :halign "center"
-            :valign "center"
-            :content "(image
-              :image-height 32
-              :tooltip '${network.strength}'
-              :path 'assets/icons/wifi/${
-                  network.strength > 70 ? "full"
-                : network.strength > 50 ? "high"
-                : network.strength > 35 ? "mid"
-                : network.strength > 20 ? "low"
-                : "none"
-              }.svg')"
+          (image
+            :image-height 32
+            :tooltip {network.strength}
+            :path
+            {
+              network.strength > 70
+              ? "assets/icons/wifi/full.svg"
+              : network.strength > 50
+              ? "assets/icons/wifi/high.svg"
+              : network.strength > 35
+              ? "assets/icons/wifi/mid.svg"
+              : network.strength > 20
+              ? "assets/icons/wifi/low.svg"
+              : "assets/icons/wifi/none.svg"
+            }
           )
           (label
             :yalign 1
@@ -442,9 +496,13 @@
         :onclick `eww close addWiFi && eww update hoverClosed=false &`
         :tooltip "Cancel"
         (image
-          :path "assets/close.svg"
           :image-height 24
-          :fill-svg {hoveredClose ? "#F5C2E7" : "#45475A"}
+          :path
+          {
+            hoveredClose
+            ? "assets/close-hovered.svg"
+            : 'assets/close.svg'
+          }
         )
       )
     )

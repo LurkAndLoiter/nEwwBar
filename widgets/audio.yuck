@@ -110,21 +110,14 @@
     :onhover `eww update hover_state="audioPanel"`
     :onrightclick `eww update audioPanel=${!(audioPanel)}`
     :cursor "pointer"
-    (literal :halign "center" :valign "center" :content
-      {
-        "${jq(audioSinks, '.[] | select(.isDefault) | (.isMute)') ?
-          '(image
-            :path "assets/icons/media/volume-mute.svg"
-            :image-width 24
-            :fill-svg "#f38ba8"
-          )':
-          '(image
-            :path "assets/icons/media/volume-high.svg"
-            :image-width 24
-            :fill-svg "#a6e3a1"
-          )'
-        }"
-      }
+    (image
+      :image-width 24
+      :path
+      "${
+        jq(audioSinks, '.[] | select(.isDefault) | .isMute')
+        ? 'assets/icons/media/volume-mute.svg'
+        : 'assets/icons/media/volume-high.svg'
+      }"
     )
   )
 )
@@ -198,14 +191,15 @@
             :width 48
             :height 48
             (image
-              :path 'assets/icons/devices/${
-                  s.icon == "audio-headset-bluetooth"
-                ? "audio-earbuds"
-                : s.icon == "audio-speakers"
-                ? "audio-speakers"
-                : "media-tape"
-              }.svg'
               :image-height 32
+              :path
+              "${
+                s.icon == 'audio-headset-bluetooth'
+                ? 'assets/icons/devices/audio-earbuds.svg'
+                : s.icon == 'audio-speakers'
+                ? 'assets/icons/devices/audio-speakers.svg'
+                : 'assets/icons/devices/media-tape.svg'
+              }"
             )
           )
         )
@@ -219,8 +213,12 @@
             (box
               (image
                 :image-width 24
-                :path "assets/icons/media/volume-${s.isMute ? "mute" : "high"}.svg"
-                :fill-svg "${s.isMute ? "#f38ba8" : "#a6e3a1" }"
+                :path
+                {
+                  s.isMute
+                  ? 'assets/icons/media/volume-mute.svg'
+                  : 'assets/icons/media/volume-high.svg'
+                }
               )
               (label
                 :class {s.isMute ? "red" : "green"}
@@ -318,12 +316,13 @@
                        org.mpris.MediaPlayer2.Quit && \
                        eww update hoveredClose=false &`
               (image
-                :path "assets/close.svg"
                 :image-height 24
-                :fill-svg "${
-                  hoveredClose && p.instance == hoveredPlayer ? "#F5C2E7" :
-                  "#45475A"
-                }"
+                :path
+                {
+                  hoveredClose && p.instance == hoveredPlayer
+                  ? 'assets/close-hovered.svg'
+                  : 'assets/close.svg'
+                }
               )
             )
           )
@@ -334,7 +333,9 @@
               :halign "start"
               (image
                 :image-height 100
-                :path "${p.artUrl ?:
+                :path
+                "${
+                  p.artUrl ?:
                   ; matches(p.title, " - Twitch$") ? "assets/twitch-logo.svg" :
                   "assets/image-blank.svg"
                 }"
@@ -369,19 +370,25 @@
               (eventbox
                 :onhover `eww update hoveredSeek=true`
                 :onhoverlost `eww update hoveredSeek=false`
-                :cursor "${!(p.canSeek) || p.lengthHMS == "live" ? "no-drop" : "crosshair"}"
+                :cursor
+                "${
+                  !(p.canSeek) || p.lengthHMS == "live"
+                  ? "no-drop"
+                  : "crosshair"
+                }"
                 (scale
                   :class "${!(p.canSeek) || p.lengthHMS == "live" ? "inactive" : ""}"
                   :max 101
                   :value "${(audioPosition?.["${p.instance}"] ?: 0) * 100 / p.length}"
-                  :onchange "${
+                  :onchange
+                  "${
                     hoveredSeek &&
                     hoveredPlayer == p.instance &&
                     p.canSeek &&
                     p.lengthHMS != "live" &&
-                    p.length != 0 ?
-                    `playerctl --player=${p.instance} position $(({} * ${p.length} / 100))` :
-                    ""
+                    p.length != 0
+                    ? `playerctl --player=${p.instance} position $(({} * ${p.length} / 100))`
+                    : ""
                   }"
                 )
               )
@@ -436,30 +443,44 @@
       :spacing 10
       (eventbox
         :onclick `playerctl --player=${instance} previous`
-        :cursor "${canGoPrevious ? "pointer" : "no-drop"}"
+        :cursor {canGoPrevious ? "pointer" : "no-drop"}
         (image
-          :fill-svg "${canGoPrevious ? "#cdd6f4" : "#45475a"}"
           :image-height 18
-          :path "assets/icons/media/prev.svg"
+          :path
+          {
+            canGoPrevious
+            ? 'assets/icons/media/prev.svg'
+            : 'assets/icons/media/prev-disabled.svg'
+          }
         )
       )
       ;; playbackStatus 0 playing, 1 paused, 2 stopped
       (eventbox
         :onclick `playerctl --player=${instance} play-pause`
-        :cursor "${canPlay ? "pointer" : "no-drop"}"
+        :cursor {canPlay ? "pointer" : "no-drop"}
         (image
-          :fill-svg "${canPlay ? "#cdd6f4" : "#45475a"}"
           :image-height 18
-          :path "assets/icons/media/${playing == 0 ? "pause" : "play"}.svg"
+          :path
+          {
+            !canPlay
+            ? 'assets/icons/media/play-disabled.svg'
+            : playing == 0
+            ? 'assets/icons/media/pause.svg'
+            : 'assets/icons/media/play.svg'
+          }
         )
       )
       (eventbox
         :onclick `playerctl --player=${instance} next`
-        :cursor "${canGoNext ? "pointer" : "no-drop"}"
+        :cursor {canGoNext ? "pointer" : "no-drop"}
         (image
-          :fill-svg "${canGoNext ? "#cdd6f4" : "#45475a"}"
           :image-height 18
-          :path "assets/icons/media/next.svg"
+          :path
+          {
+            canGoNext
+            ? 'assets/icons/media/next.svg'
+            : 'assets/icons/media/next-disabled.svg'
+          }
         )
       )
     )
@@ -470,36 +491,39 @@
       ;; Loop <0 unsupported, 0 none, 1 track, 2 playlist
       ;; Shuffle <0 Unsupported, 0 not shuffled, 1 shuffled
       (eventbox
-        :cursor "${loop >= 0 ? "pointer" : "no-drop"}"
+        :cursor {loop >= 0 ? "pointer" : "no-drop"}
         :onclick `playerctl --player=${instance} loop ${
           loop == 0 ? "track" :
           loop == 1 ? "playlist" :
           "none"
         }`
         (image
-          :fill-svg "${loop == 1 || loop == 2 ? "#cdd6f4" : "#45475a"}"
           :image-height 24
-          :path "assets/icons/media/${
-            loop == 1 ? "loop-track" :
-            loop == 2 || loop == 0 ? "loop" :
-            "loop-disabled"
-          }.svg"
+          :path
+          {
+            loop == 0
+            ? 'assets/icons/media/loop-off.svg'
+            : loop == 1
+            ? 'assets/icons/media/loop-track.svg'
+            : loop == 2
+            ? 'assets/icons/media/loop-playlist.svg'
+            : 'assets/icons/media/loop-disabled.svg'
+          }
         )
       )
       (eventbox
-        :cursor "${shuffle >= 0 ? "pointer" : "no-drop"}"
-        :onclick `playerctl --player=${instance} shuffle ${
-          shuffle == 1 ? "off" :
-          "on"
-        }`
+        :cursor {shuffle >= 0 ? "pointer" : "no-drop"}
+        :onclick `playerctl --player=${instance} shuffle ${shuffle == 1 ? "off" : "on"}`
         (image
-          :fill-svg "${shuffle == 1 ? "#cdd6f4" : "#45475a"}"
           :image-height 24
-          :path "assets/icons/media/${
-            shuffle == 1 ? "shuffle-on" :
-            shuffle == 0 ? "shuffle-off" :
-            "shuffle-disabled"
-          }.svg"
+          :path
+          {
+            shuffle == 1
+            ? "assets/icons/media/shuffle-on.svg"
+            : shuffle == 0
+            ? "assets/icons/media/shuffle-off.svg"
+            : "assets/icons/media/shuffle-disabled.svg"
+          }
         )
       )
     )
@@ -513,7 +537,7 @@
                          playerIsHovered]
   (box
     :hexpand true
-    :halign "${playerVolumeIsHovered ? "fill" : "start"}"
+    :halign {playerVolumeIsHovered ? "fill" : "start"}
     :space-evenly false
     :valign "center"
     (box
@@ -529,12 +553,18 @@
           (image
             :class "paddingright"
             :image-height 16
-            :fill-svg "${s.index == sinkId ? "#cdd6f4" : "#45475a"}"
-            :path "assets/icons/${
-              s.icon == "audio-speakers" ? "media/small-speaker.svg" :
-              s.icon == "audio-headset-bluetooth" ? "media/small-earbuds.svg" :
-              "missing.svg"
-            }"
+            :path
+            {
+              s.icon == "audio-speakers"
+              ? s.index == sinkId
+                ? 'assets/icons/media/small-speaker-active.svg'
+                : 'assets/icons/media/small-speaker.svg'
+              : s.icon == "audio-headset-bluetooth"
+              ? s.index == sinkId
+                ? 'assets/icons/media/small-earbuds-active.svg'
+                : 'assets/icons/media/small-earbuds.svg'
+              : 'assets/icons/missing.svg'
+            }
           )
         )
       )
@@ -555,18 +585,22 @@
             :spacing 5
             (image
               :image-height 16
-              :path "assets/icons/media/volume-${playerIsMute ? "mute" : "high"}.svg"
-              :fill-svg "${playerIsMute ? "#f38ba8" : "#a6e3a1"}"
+              :path
+              {
+                playerIsMute
+                ? 'assets/icons/media/volume-mute.svg'
+                : 'assets/icons/media/volume-high.svg'
+              }
             )
             (label
-              :class "${playerIsMute ? "red" : ""}"
+              :class {playerIsMute ? "red" : ""}
               :text playerVolume
             )
           )
         )
         (revealer
           :transition "slideleft"
-          :reveal "${playerVolumeIsHovered && playerIsHovered}"
+          :reveal {playerVolumeIsHovered && playerIsHovered}
           :duration "1000ms"
           (eventbox
             :cursor "crosshair"
@@ -605,12 +639,18 @@
           (image
             :class "paddingright"
             :image-height 16
-            :fill-svg "${s.index == sinkId ? "#cdd6f4" : "#45475a"}"
-            :path "assets/icons/${
-              s.icon == "audio-speakers" ? "media/small-speaker.svg" :
-              s.icon == "audio-headset-bluetooth" ? "media/small-earbuds.svg" :
-              "missing.svg"
-            }"
+            :path
+            {
+              s.icon == "audio-speakers"
+              ? s.index == sinkId
+                ? 'assets/icons/media/small-speaker-active.svg'
+                : 'assets/icons/media/small-speaker.svg'
+              : s.icon == "audio-headset-bluetooth"
+              ? s.index == sinkId
+                ? 'assets/icons/media/small-earbuds-active.svg'
+                : 'assets/icons/media/small-earbuds.svg'
+              : 'assets/icons/missing.svg'
+            }
           )
         )
       )
@@ -627,11 +667,15 @@
             :image-height 16
             :valign "center"
             :halign "center"
-            :path "assets/icons/media/volume-${playerIsMute ? "mute" : "high"}.svg"
-            :fill-svg "${playerIsMute ? "#f38ba8" : "#a6e3a1"}"
+            :path
+            {
+              playerIsMute
+              ? 'assets/icons/media/volume-mute.svg'
+              : 'assets/icons/media/volume-high.svg'
+            }
           )
           (label
-            :class "${playerIsMute ? "red" : "green"}"
+            :class {playerIsMute ? "red" : "green"}
             :text playerVolume
           )
         )

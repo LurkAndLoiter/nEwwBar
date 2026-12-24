@@ -65,8 +65,16 @@
       :onrightclick `eww update micPanel=${!(micPanel)}`
       (image
         :image-height 24
-        :path "assets/icons/mic-${jq(audioMonitors, '.[] | select(.default) | (.state == "suspended")') ? "off" : "on"}.svg"
-        :fill-svg "${jq(audioMonitors, '.[] | select(.default) | (.mute)') ? "#45475a" : "#f38ba8"}"
+        :path
+        "assets/icons/mic-${
+          jq(audioMonitors, '.[] | select(.default) | .state == "suspended"')
+          ? "off"
+          : "on"
+        }${
+          jq (audioMonitors, '.[] | select(.default) | .mute')
+          ? ""
+          : "-hot"
+        }.svg"
       )
     )
   )

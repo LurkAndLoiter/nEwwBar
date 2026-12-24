@@ -72,11 +72,21 @@
   (eventbox
     :cursor "pointer"
     :onhover `eww update hover_state="bluetoothPanel"`
-    :onclick "bluetoothctl power ${adapter.Powered ? "off" : "on"}"
-    :onrightclick `eww update bluetoothPanel=${!(bluetoothPanel)}`
+    :onclick
+    {
+      adapter.Powered
+      ? `bluetoothctl power off`
+      : `bluetoothctl power on`
+    }
+    :onrightclick `eww update bluetoothPanel=${!bluetoothPanel}`
     (image
       :image-height 24
-      :path "assets/icons/bluetooth${adapter.Powered ? "": "-disabled"}.svg"
+      :path
+      {
+        adapter.Powered
+        ? 'assets/icons/bluetooth.svg'
+        : 'assets/icons/bluetooth-disabled.svg'
+      }
     )
   )
 )
@@ -132,16 +142,20 @@
     :spacing 10
     (eventbox
       :cursor "pointer"
-      :tooltip "${adapter.Powered ? "Disable" : "Enable"} bluetooth"
+      :tooltip {adapter.Powered ? "Disable bluetooth" : "Enable bluetooth"}
       (button
         :width 75
         :height 75
         :onclick `bluetoothctl power ${adapter.Powered ? "off" : "on" }`
-        :class "${adapter.Powered ? "active" : "inactive"}"
+        :class {adapter.Powered ? "active" : "inactive"}
         (image
           :image-height 42
-          :path "assets/icons/bluetooth-pill.svg"
-          :fill-svg "${adapter.Powered ? "#89b4fa" : "#45475a"}"
+          :path
+          {
+            adapter.Powered
+            ? 'assets/icons/bluetooth-pill.svg'
+            : 'assets/icons/bluetooth-pill-disabled.svg'
+          }
         )
       )
     )
@@ -168,7 +182,12 @@
                   fi;`
         (image
           :image-height 42
-          :path "assets/icons/wifi/${adapter.Discovering ? 'scan-large' : 'scan-off'}.gif"
+          :path
+          {
+            adapter.Discovering
+            ? 'assets/icons/wifi/scan-large.gif'
+            : 'assets/icons/wifi/scan-off.gif'
+          }
         )
       )
     )
@@ -182,13 +201,27 @@
     :spacing 10
     (for device in devices
       (eventbox
-        :cursor {adapter.Powered ? "pointer" : ""}
+        :cursor {adapter.Powered ? "pointer" : "default"}
         ;supress nondescript devices ie <dev> 00:00:00:00 with name 00-00-00-00.
         :visible "${substring(device.id,0,2) != substring(device.Name,0,2)}"
         :onhover `eww update btHover="${device.id}"`
         :onhoverlost `eww update btHover=""`
         :height 42
-        :class "btns-bar${adapter.Powered ? " enabled" : " disabled"}${device.Connected ? " active" : ""}${device.Paired ? "" : " newdevice"}${btConnecting == device.id ? " connecting" : ""}"
+        :class
+        "btns-bar${
+          adapter.Powered
+          ? " enabled"
+          : " disabled"
+          }${device.Connected
+            ? " active"
+            : ""
+          }${!device.Paired
+            ? " newdevice"
+            : ""
+          }${btConnecting == device.id
+            ? " connecting"
+            : ""
+        }"
         (box
           :space-evenly false
           (eventbox
@@ -201,26 +234,26 @@
             ; why custom connect? auth agents and bluetooth 5 device support.
             ; bluetoothctl fails to pair with bt5 devices.
             ; auth agents: I clicked the button connect the device. Don't ask for a code or some other BS.
-            :onclick `${
-              device.Connected ? 'bluetoothctl disconnect ${device.id}' :
-              '${
-                device.Paired ? device.Trusted ?
-                'eww update btConnecting="${device.id}" &&
-                  bluetoothctl --timeout 5 -- connect ${device.id} &&
-                  eww update btConnecting="" &' :
-                'eww update btConnecting="${device.id}" &&
-                  bluetoothctl trust ${device.id} &&
-                  bluetoothctl --timeout 5 -- connect ${device.id} &&
-                  bluetoothctl untrust ${device.id} &&
-                  eww update btConnecting="" &' :
-                ; set to 50% volume because my poor ears and bluetooth pipewire vs bluez5 hw-volume is a disaster
-                'eww update btConnecting="${device.id}" &&
+            :onclick
+            {
+              device.Connected
+              ? 'bluetoothctl disconnect ${device.id}'
+              : device.Paired
+              ? device.Trusted
+                ? 'eww update btConnecting="${device.id}" &&
+                    bluetoothctl --timeout 5 -- connect ${device.id} &&
+                    eww update btConnecting="" &'
+                : 'eww update btConnecting="${device.id}" &&
+                    bluetoothctl trust ${device.id} &&
+                    bluetoothctl --timeout 5 -- connect ${device.id} &&
+                    bluetoothctl untrust ${device.id} &&
+                    eww update btConnecting="" &'
+              : 'eww update btConnecting="${device.id}" &&
                   bin/bluetooth_connect ${device.id} &&
                   eww update btConnecting="" &&
                   sleep 1 &&
                   wpctl set-volume @DEFAULT_SINK@ 0.5 &'
-              }'
-            }`
+            }
             (box
               :space-evenly false
               :spacing 10
@@ -249,14 +282,20 @@
                   :valign "center"
                   :halign "start"
                   :image-height 36
-                  :path "assets/icons/battery/${
-                    device.Battery == "" ? "missing" :
-                    device.Battery > 59 ? "full" :
-                    device.Battery > 39 ? "good" :
-                    device.Battery > 25 ? "low" :
-                    device.Battery > 15 ? "caution" :
-                    "empty"
-                  }.svg"
+                  :path
+                  {
+                    device.Battery == ""
+                    ? "assets/icons/battery/missing.svg"
+                    : device.Battery > 59
+                    ? "assets/icons/battery/full.svg"
+                    : device.Battery > 39
+                    ? "assets/icons/battery/good.svg"
+                    : device.Battery > 25
+                    ? "assets/icons/battery/low.svg"
+                    : device.Battery > 15
+                    ? "assets/icons/battery/caution.svg"
+                    : "assets/icons/battery/empty.svg"
+                  }
                 )
               )
             )
@@ -264,58 +303,38 @@
           (box
             :orientation "v"
             :class "paddingright"
-            (literal ; I know it's ugly but it turns 3 evaluations into 1 so..
-              :content
-                {
-                  device.Paired ?
-                    "(eventbox
-                      :cursor 'pointer'
-                      :onclick `bluetoothctl pairable on && bluetoothctl pair ${device.id} &`
-                      (label
-                        :text 'Pair'
-                        :class 'green'
-                        :tooltip 'paired'
-                      )
-                    )" :
-                    "(label
-                      :text 'Pair'
-                      :class 'red'
-                      :tooltip 'not paired'
-                    )"
-                }
+            (label
+              :text "Pair"
+              :class {device.Paired ? "green" : "red"}
+              :tooltip {device.Paired ? "paired" : "not paired"}
             )
-            (literal
-              :content
+            (eventbox
+              :cursor "pointer"
+              :onclick
+              {
+                device.Trusted
+                ? `bluetoothctl untrust ${device.id}`
+                : `bluetoothctl trun ${device.id}`
+              }
+              (label
+                :text "Auto"
+                :class {device.Trusted ? "green" : "red"}
+                :tooltip
                 {
-                  device.Trusted ?
-                    "(eventbox
-                      :cursor 'pointer'
-                      :onclick `bluetoothctl untrust ${device.id}`
-                      (label
-                        :text 'Auto'
-                        :class 'green'
-                        :tooltip 'AutoConnect Enabled'
-                      )
-                    )" :
-                    "(eventbox
-                      :cursor 'pointer'
-                      :onclick `bluetoothctl trust ${device.id}`
-                      (label
-                        :text 'Auto'
-                        :class 'red'
-                        :tooltip 'AutoConnect Disabled'
-                      )
-                    )"
+                  device.Trusted
+                  ? "AutoConnect Enabled"
+                  : "AutoConnect Disabled"
                 }
+              )
             )
           )
           (revealer
             :transition "slideleft"
-            :reveal "${btHover == device.id}"
+            :reveal {btHover == device.id}
             :duration "1000ms"
             (eventbox
               :cursor "pointer"
-              :visible "${(device.Trusted || device.Paired)}"
+              :visible {(device.Trusted || device.Paired)}
               :class "redBox"
               :onclick `bluetoothctl remove ${device.id}`
               :tooltip "Remove Device"

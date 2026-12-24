@@ -185,7 +185,7 @@
         (eventbox
           :cursor "pointer"
           (button
-            :class "${s.isDefault ? "active" : "inactive"} NoRemove"
+            :class {s.isDefault ? "active NoRemove" : "inactive NoRemove"}
             :onclick `pactl set-default-sink ${s.name}`
             :tooltip "${s.description}"
             :width 48
@@ -222,7 +222,7 @@
               )
               (label
                 :class {s.isMute ? "red" : "green"}
-                :text "${s.volume}"
+                :text {s.volume}
               )
             )
           )
@@ -235,7 +235,7 @@
               :round-digits 0
               :min 0
               :max 101
-              :value "${s.volume}"
+              :value {s.volume}
               :onchange `pactl set-sink-volume ${s.name} {}%`
             )
           )
@@ -265,9 +265,9 @@
           :text "${p.mediaName}"
         )
         (nonPlayerVolume
-          :playerVolume "${p.volume}"
-          :playerIsMute "${p.isMute}"
-          :sinkId "${p.sinkId}"
+          :playerVolume {p.volume}
+          :playerIsMute {p.isMute}
+          :sinkId {p.sinkId}
           :pulseAudioID "${p.index}"
         )
       )
@@ -281,12 +281,12 @@
     :space-evenly false
     (for p in audioSources
       (eventbox
-        :visible "${p.canControl}"
+        :visible {p.canControl}
         :onhover `eww update hoveredPlayer="${p.instance}"`
         (box
           :class "panel"
           ; playbackStatus 0 = playing; 1 = paused; 2 = stopped
-          :visible "${!(p.playbackStatus == 2)}"
+          :visible {!(p.playbackStatus == 2)}
           :space-evenly false
           :orientation "v"
           (box
@@ -305,7 +305,7 @@
               :tooltip "${p.title}"
             )
             (eventbox
-              :visible "${p.canQuit}"
+              :visible {p.canQuit}
               :cursor "pointer"
               :onhover `eww update hoveredClose=true`
               :onhoverlost `eww update hoveredClose=false`
@@ -359,13 +359,13 @@
                 :text "${p.album}"
               )
               (mediaButtons
-                :canGoPrevious "${p.canGoPrevious}"
-                :canGoNext "${p.canGoNext}"
-                :canPlay "${p.canPlay}"
-                :playing "${p.playbackStatus}"
+                :canGoPrevious {p.canGoPrevious}
+                :canGoNext {p.canGoNext}
+                :canPlay {p.canPlay}
+                :playing {p.playbackStatus}
                 :instance "${p.instance}"
-                :loop "${p.loop}"
-                :shuffle "${p.shuffle}"
+                :loop {p.loop}
+                :shuffle {p.shuffle}
               )
               (eventbox
                 :onhover `eww update hoveredSeek=true`
@@ -402,10 +402,13 @@
                   :text "⬤"
                 )
                 (label
-                  :text "${
-                    p.lengthHMS == "live" ? "LIVE" :
-                    p.length == 0 ? "--/--" :
-                    "${audioPosition?.["${p.instance}HMS"] ?: "-:--"}/${p.lengthHMS}"
+                  :text
+                  "${
+                    p.lengthHMS == "live"
+                    ? "LIVE"
+                    : p.length == 0
+                    ? "--/--"
+                    : "${audioPosition?.["${p.instance}HMS"] ?: "-:--"}/${p.lengthHMS}"
                   }"
                 )
               )
@@ -415,14 +418,15 @@
             :space-evenly false
             :class "smallish green"
             (playerVolume
-              :playerVolume "${p.volume}"
-              :playerIsMute "${p.isMute}"
-              :sinkId "${p.sinkId}"
+              :playerVolume {p.volume}
+              :playerIsMute {p.isMute}
+              :sinkId {p.sinkId}
               :pulseAudioID "${p.index}"
-              :playerIsHovered "${p.instance == hoveredPlayer}")
+              :playerIsHovered {p.instance == hoveredPlayer}
+            )
             (label
               :class "subtext"
-              :hexpand "${p.serial == ""}"
+              :hexpand {p.serial == ""}
               :halign "end"
               :text "${p.name}"
             )
@@ -492,11 +496,16 @@
       ;; Shuffle <0 Unsupported, 0 not shuffled, 1 shuffled
       (eventbox
         :cursor {loop >= 0 ? "pointer" : "no-drop"}
-        :onclick `playerctl --player=${instance} loop ${
-          loop == 0 ? "track" :
-          loop == 1 ? "playlist" :
-          "none"
-        }`
+        :onclick
+        {
+          loop == 0
+          ? `playerctl --player=${instance} track`
+          : loop == 1
+          ? `playerctl --player=${instance} playlist`
+          : loop == 2
+          ? `playerctl --player=${instance} none`
+          : ``
+        }
         (image
           :image-height 24
           :path
@@ -513,7 +522,14 @@
       )
       (eventbox
         :cursor {shuffle >= 0 ? "pointer" : "no-drop"}
-        :onclick `playerctl --player=${instance} shuffle ${shuffle == 1 ? "off" : "on"}`
+        :onclick
+        {
+          shuffle == 0
+          ? `playerctl --player=${instance} shuffle on`
+          : shuffle == 1
+          ? `playerctl --player=${instance} shuffle off`
+          : ``
+        }
         (image
           :image-height 24
           :path
@@ -572,7 +588,7 @@
     (eventbox
       :onhover `eww update playerVolumeIsHovered=true`
       :onhoverlost `eww update playerVolumeIsHovered=false`
-      :visible "${sinkId != 0}"
+      :visible {sinkId != 0}
       (box
         :space-evenly false
         (eventbox

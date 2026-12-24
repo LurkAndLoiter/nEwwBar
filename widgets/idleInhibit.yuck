@@ -58,7 +58,12 @@
     (box :space-evenly false
       (image
         :image-height 18
-        :path "assets/icons/idle-${ifHypridle ? "on" : "off"}.svg"
+        :path
+        {
+          ifHypridle
+          ? 'assets/icons/idle-on.svg'
+          : 'assets/icons/idle-off.svg'
+        }
       )
     )
   )

@@ -66,15 +66,18 @@
     :onhoverlost `scripts/hoverPac.sh &`
     (box :space-evenly false
       :tooltip "Package panel"
-      ; (image :path "assets/pacman.gif")
       (image
         :image-height 18
-        :path "assets/pacman${!(hoverPacman) ? ".svg" : ".gif"}"
+        :path
+        {
+          hoverPacman
+          ? 'assets/pacman.gif'
+          : 'assets/pacman.svg'
+        }
       )
-      ; (image :image-height 18 :path "assets/pacmanWide.svg")
       (revealer
         :transition "slideright"
-        :reveal "${hoverPacDots}"
+        :reveal {hoverPacDots}
         :duration "600ms"
         (label :text "")
       )
@@ -100,8 +103,10 @@
       :orientation "v"
       :space-evenly false
       :class "window right"
-      ; :timeout "2000ms" ; TODO drawing large json with eww can cause an orphaned window if it times out.
-      (image :image-height 90 :path "assets/pacman-wide.svg")
+      (image
+        :image-height 90
+        :path "assets/pacman-wide.svg"
+      )
       (pacmanLog)
     )
   )
@@ -145,10 +150,18 @@
                 (label
                   :text "${pack.name}"
                   :halign "start"
-                  :class "${pack.installed ? "" : "strikeRed " }
-                          ${pack.change == "upgraded" ? "lavender" :
-                            pack.change == "installed" ? "green" :
-                            "red"}"
+                  :class
+                  "${
+                    pack.installed
+                    ? ""
+                    : "strikeRed"
+                  }${
+                    pack.change == "upgraded"
+                    ? " lavender"
+                    : pack.change == "installed"
+                    ? " green"
+                    : " red"
+                  }"
                 )
                 (label
                   :text "${pack.version}"

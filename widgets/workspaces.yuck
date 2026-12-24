@@ -59,18 +59,19 @@
         :class "paddingleft paddingright"
         (eventbox
           :cursor "pointer"
-          :visible "${w.WorkspaceID <= 6}"
-          :tooltip "${w.WorkspaceID}"
+          :visible {w.WorkspaceID <= 6}
+          :tooltip {w.WorkspaceID}
           :onclick `hyprctl dispatch 'hl.dsp.focus({ workspace = ${w.WorkspaceID} })'`
           (image
             :image-width 24
-            :path 'assets/circle_${
-                w.WorkspaceID == focusedID
-              ? "active"
+            :path
+            {
+              w.WorkspaceID == focusedID
+              ? 'assets/circle_active.svg'
               : w.hasWindows
-              ? "inactive"
-              : "none"
-            }.svg'
+              ? "assets/circle_inactive.svg"
+              : "assets/circle_none.svg"
+            }
           )
         )
       )

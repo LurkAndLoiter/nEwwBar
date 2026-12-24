@@ -146,7 +146,12 @@
       (button
         :width 75
         :height 75
-        :onclick `bluetoothctl power ${adapter.Powered ? "off" : "on" }`
+        :onclick
+        {
+          adapter.Powered
+          ? `bluetoothctl power off`
+          : `bluetoothctl power on`
+        }
         :class {adapter.Powered ? "active" : "inactive"}
         (image
           :image-height 42

@@ -69,22 +69,6 @@ typedef struct {
   bool want_reprint;
 } AppContext;
 
-// --- Utility: state to string ---
-const char *state_to_string(pa_source_state_t state) {
-  switch (state) {
-  case PA_SOURCE_RUNNING:
-    return "running";
-  case PA_SOURCE_IDLE:
-    return "idle";
-  case PA_SOURCE_SUSPENDED:
-    return "suspended";
-  case PA_SOURCE_INVALID_STATE:
-    return "invalid";
-  default:
-    return "unknown";
-  }
-}
-
 // --- Memory management for AudioSource array ---
 void free_sources(AudioSource *sources, size_t count) {
   if (!sources) {
@@ -119,8 +103,7 @@ void print_sources(AppContext *app) {
     printf("\"icon\":");
     print_json_str(src->icon);
     printf(",");
-    printf("\"state\":");
-    print_json_str(state_to_string(src->state));
+    printf("\"active\":%s", src->state == PA_SOURCE_RUNNING ? "true" : "false");
     printf("}");
   }
   printf("]\n");

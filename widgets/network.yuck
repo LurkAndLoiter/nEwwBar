@@ -245,23 +245,22 @@
             :width 75
             :height 75
             :class {wifiIsOn ? "active" : "inactive" }
-            :timeout "10s"
-            :onclick `eww update wifiIsOn=${!wifiIsOn} && eww update rfkillIsHovered=false && rfkill toggle wlan &`
+            :onclick `eww update wifiIsOn="${!wifiIsOn}" rfkillIsHovered=false && rfkill toggle wlan &`
             (image
               :image-height 42
               :path
               {
-                (wifiIsOn && rfkillIsHovered)
-                ? 'assets/icons/wifi/rfkill-red.svg'
-                : (!wifiIsOn && rfkillIsHovered)
-                ? 'assets/icons/wifi/rfkill-green.svg'
+                rfkillIsHovered
+                ? wifiIsOn
+                  ? 'assets/icons/wifi/rfkill-red.svg'
+                  : 'assets/icons/wifi/rfkill-green.svg'
                 : 'assets/icons/wifi/rfkill-grey.svg'
               }
             )
           )
         )
         (eventbox
-          :visible "${wifiIsOn}"
+          :visible {wifiIsOn}
           :cursor "pointer"
           :tooltip "Scan for wireless networks"
           (button

@@ -233,10 +233,14 @@ static void emit_json(void)
                     GVariant *freq_v = props_get(ap_path, AP_IFACE, "Frequency");
                     GVariant *str_v  = props_get(ap_path, AP_IFACE, "Strength");
                     GVariant *uuid_v  = props_get(ap_path, AP_IFACE, "HwAddress");
+                    GVariant *rsn_v = props_get(ap_path, AP_IFACE, "RsnFlags");
+                    GVariant *wpa_v = props_get(ap_path, AP_IFACE, "WpaFlags");
                     if (!ssid_v) {
                         g_clear_pointer(&freq_v, g_variant_unref);
                         g_clear_pointer(&str_v, g_variant_unref);
                         g_clear_pointer(&uuid_v, g_variant_unref);
+                        g_clear_pointer(&rsn_v, g_variant_unref);
+                        g_clear_pointer(&wpa_v, g_variant_unref);
                         continue;
                     }
                     gchar *ssid = ssid_from_ay(ssid_v);
@@ -245,9 +249,11 @@ static void emit_json(void)
                     const gchar *uuid = g_variant_get_string(uuid_v, NULL);
                     gboolean connected = (strcmp(ap_path, active_path) == 0);
                     gboolean known = g_hash_table_contains(known_ssids, ssid);
+                    gboolean secured =
+                      (rsn_v ? g_variant_get_uint32(rsn_v) : 0) != 0 ||
+                      (wpa_v ? g_variant_get_uint32(wpa_v) : 0) != 0;
 
                     if (connected && strcmp(active_path, "/") != 0) {
-                        /* Remember this active AP and its current strength */
                         g_hash_table_insert(new_active, g_strdup(ap_path),
                                             GUINT_TO_POINTER((guint)strength));
                     }
@@ -260,23 +266,25 @@ static void emit_json(void)
                     g_string_append(js, ",\"uuid\":");
                     append_json_string(js, uuid);
                     g_string_append_printf(js,
-                        ",\"frequency\":%u,\"strength\":%u,\"connected\":%s,\"known\":%s}",
+                        ",\"frequency\":%u,\"strength\":%u,\"connected\":%s,\"known\":%s,\"secured\":%s}",
                         freq, strength,
                         connected ? "true" : "false",
-                        known ? "true" : "false");
+                        known ? "true" : "false",
+                        secured ? "true" : "false");
 
                     g_free(ssid);
                     g_variant_unref(ssid_v);
                     g_variant_unref(uuid_v);
                     g_clear_pointer(&freq_v, g_variant_unref);
                     g_clear_pointer(&str_v, g_variant_unref);
+                    g_clear_pointer(&rsn_v, g_variant_unref);
+                    g_clear_pointer(&wpa_v, g_variant_unref);
                 }
                 g_variant_iter_free(ap_iter);
                 g_variant_unref(aps);
             }
             g_clear_pointer(&active_v, g_variant_unref);
         } else {
-            /* Wired – same as before */
             const char *active_settings_path = NULL;
             GVariant *active_conn_v = props_get(dpath, DEVICE_IFACE, "ActiveConnection");
             if (active_conn_v) {

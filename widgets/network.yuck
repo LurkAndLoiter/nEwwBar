@@ -46,7 +46,7 @@
       {"id":"Ethernet","connected":true}
     ]},
   {"interface":"wlan0","type":"Wireless","state":30,"connections":[
-      {"id":"Example","uuid":"01:23:45:AB:CD:EF","frequency":5180,"strength":84,"connected":false,"known":true},
+      {"id":"Example","uuid":"01:23:45:AB:CD:EF","frequency":5180,"strength":84,"connected":false,"known":true,"secured":true},
     ]}
   ]'
   `bin/network_monitor`
@@ -260,6 +260,72 @@
   )
 )
 
+(defwidget stateCode []
+  (box
+    :hexpand true
+    :space-evenly false
+    :orientation "v"
+    (for interface in NetworkMonitor
+      (box
+        (for network in {interface.connections}
+          (box
+            :visible {(network.connected || interface.type == "Wired")}
+            :orientation "v"
+            (label
+              :valign "start"
+              :halign "start"
+              :text "${network.id}"
+              :class {interface.state == 100 ? "green" : "red"}
+            )
+            (label
+              :valign "end"
+              :halign "start"
+              :text "${
+                  interface.state == 10
+                ? "Not Managed By NetworkManager: Unsupported"
+                : interface.state == 20
+                ? "Wireless Disabled"
+                : interface.state == 30
+                ? "Not Connected to Network"
+                : interface.state == 40
+                ? "Preparing to connect to Network"
+                : interface.state == 50
+                ? "Configuring connection to Network"
+                : interface.state == 60
+                ? "Authentication to Network Required"
+                : interface.state == 70
+                ? "Getting IP configuration"
+                : interface.state == 80
+                ? "Checking IP Connectivity"
+                : interface.state == 90
+                ? "Waiting for secondary connections"
+                : interface.state == 100
+                ? "Fully Connected and active"
+                : interface.state == 110
+                ? "Disconnecting from Network"
+                : interface.state == 120
+                ? "Connection to Network Failed!"
+                : interface.state == 0
+                ? "Returned in error. D-Bus Failure!"
+                : "Unknown State!"
+              }"
+            )
+          )
+        )
+      )
+    )
+    (for _ in {arraylength(NetworkMonitor) == 0 ? [1] : []}
+      (box
+        (label
+          :halign "start"
+          :class "red"
+          :text "No Network Interface Card Found"
+        )
+      )
+    )
+  )
+)
+
 (defwidget availableWiFiNetworks [monitor connections]
   (box
     :orientation "v"
@@ -328,8 +394,11 @@
               :visible true
               :class {network.known ? "redBox" : "greenBox"}
               :onclick {
-                network.known ? `nmcli connection delete id '${network.id}'`
-                : `eww open addWiFi --arg monitor='${monitor}' --arg network='${network.id}'`
+                  network.known
+                ? `nmcli connection delete id '${network.id}'`
+                : network.secured
+                ? `eww open addWiFi --arg monitor='${monitor}' --arg network='${network.id}'`
+                : `nmcli device wifi connect '${network}' &`
               }
               :tooltip {network.known ? "Forget Connection" : "Add Connection"}
               (label
@@ -338,72 +407,6 @@
               )
             )
           )
-        )
-      )
-    )
-  )
-)
-
-(defwidget stateCode []
-  (box
-    :hexpand true
-    :space-evenly false
-    :orientation "v"
-    (for interface in NetworkMonitor
-      (box
-        (for network in {interface.connections}
-          (box
-            :visible {(network.connected || interface.type == "Wired")}
-            :orientation "v"
-            (label
-              :valign "start"
-              :halign "start"
-              :text "${network.id}"
-              :class {interface.state == 100 ? "green" : "red"}
-            )
-            (label
-              :valign "end"
-              :halign "start"
-              :text "${
-                  interface.state == 10
-                ? "Not Managed By NetworkManager: Unsupported"
-                : interface.state == 20
-                ? "Wireless Disabled"
-                : interface.state == 30
-                ? "Not Connected to Network"
-                : interface.state == 40
-                ? "Preparing to connect to Network"
-                : interface.state == 50
-                ? "Configuring connection to Network"
-                : interface.state == 60
-                ? "Authentication to Network Required"
-                : interface.state == 70
-                ? "Getting IP configuration"
-                : interface.state == 80
-                ? "Checking IP Connectivity"
-                : interface.state == 90
-                ? "Waiting for secondary connections"
-                : interface.state == 100
-                ? "Fully Connected and active"
-                : interface.state == 110
-                ? "Disconnecting from Network"
-                : interface.state == 120
-                ? "Connection to Network Failed!"
-                : interface.state == 0
-                ? "Returned in error. D-Bus Failure!"
-                : "Unknown State!"
-              }"
-            )
-          )
-        )
-      )
-    )
-    (for _ in {arraylength(NetworkMonitor) == 0 ? [1] : []}
-      (box
-        (label
-          :halign "start"
-          :class "red"
-          :text "No Network Interface Card Found"
         )
       )
     )

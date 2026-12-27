@@ -262,7 +262,7 @@
           :wrap true
           :hexpand true
           :show-truncated false
-          :text "${p.mediaName}"
+          :text "${p.name}: ${p.mediaName}"
         )
         (nonPlayerVolume
           :playerVolume {p.volume}
@@ -697,6 +697,7 @@
         )
       )
       (eventbox
+        :hexpand true
         :cursor "crosshair"
         (scale
           :class "marginright marginleft margintop"

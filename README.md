@@ -48,16 +48,6 @@ want it to be seemless for people so let me know if you encounter any issues.
 
 ![Image](https://github.com/user-attachments/assets/238131be-f35b-4808-82c1-7255507410d6)
 
-It's very much a rough in at the moment. The roughly "complete" widgets are App Launcher, pacman, audio/media, and bluetooth.
-
-I'm looking for people to go through integration hell(find the issues my setup doesn't) and collaborate to make something better. The intended audience isn't power users in the end this is meant to help new linux users have an easy intuitive bar. If you have ideas I'd love to hear about them.
-
-Everything is event driven if you wanted to grab [some code](https://github.com/LurkAndLoiter/nEwwBar/tree/main/src) to use. There are some [very outdated shell versions](https://github.com/LurkAndLoiter/nEwwBar/tree/ShellBase/scripts/Archives) for those interested.
-
-
->[!WARNING]
->You need to be on git release as the yuck utilizes image property fill-svg not available on the 0.6.0 release.
-
 ## App Launcher
 ### Simply displays all apps and will launch them onclick. Currently supports user/system/flatpak desktop entries.
 Have ideas for this side panel? let me know because I'm a bit at a loss with it. It's tacky and I hate it.

@@ -55,9 +55,9 @@
 )
 
 (defpoll monitorList
-  :initial "[]"
+  :initial '[{"id":0,"name":"DP-1"},{"id":1,"name":"HDMI-A-1"}]'
   :interval 36000
-  `hyprctl monitors -j | jq '[.[].name]'`
+  `hyprctl monitors -j | jq -c '[.[] | {id: .id, name: .name}]'`
 )
 
 (defvar networkIndex 0)
@@ -91,9 +91,9 @@
   (box
     (for mon in monitorList
       (eventbox
-        :visible "${monitor != mon}"
+        :visible "${(monitor != mon.name && monitor != mon.id)}"
         :cursor "pointer"
-        :tooltip "Move bar to ${mon}"
+        :tooltip "Move bar to ${mon.name}"
         :onclick `eww close-all && ${barLaunch} --arg monitor=${mon}`
         (image
           :image-height 16

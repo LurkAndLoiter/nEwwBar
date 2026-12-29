@@ -312,7 +312,16 @@
               :valign "start"
               :halign "start"
               :text "${network.id}"
-              :class {interface.state == 100 ? "green" : "red"}
+              :class
+              {
+                interface.state == 100
+                ? "green"
+                : (interface.state <= 20 || interface.state > 100)
+                ? "red"
+                : interface.state == 30
+                ? "orange"
+                : "yellow"
+              }
             )
             (label
               :valign "end"

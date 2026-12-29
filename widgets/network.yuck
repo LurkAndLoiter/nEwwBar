@@ -491,7 +491,10 @@
     :vexpand true
     :orientation "v"
     (box
+      :space-evenly false
       (label
+        :hexpand true
+        :halign "start"
         :class "large inactive"
         :text "Enter password for ${network}"
       )

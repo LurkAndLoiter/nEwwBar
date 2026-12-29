@@ -88,7 +88,7 @@
 
 (defwidget networkButton []
   (eventbox
-    :cursor {NetworkMonitor == '[]' ? '' : "pointer"}
+    :cursor {NetworkMonitor == '[]' ? "default" : "pointer"}
     :onhover `eww update hover_state="networkPanel"`
     :onrightclick `eww update networkPanel=${!(networkPanel)}`
     (box
@@ -109,7 +109,7 @@
           :class "paddingleft"
           (eventbox
             :visible {arraylength(jq(adapter.connections, '[.[] | select(.connected)]')) == 0}
-            :onclick `eww update wifiIsOn=${!wifiIsOn} && rfkill toggle wlan &`
+            :onclick `eww update wifiIsOn=${!wifiIsOn} && rfkill toggle wifi &`
             :tooltip {wifiIsOn ? "Disable WiFi" : "Enable WiFi"}
             (image
               :image-width 24
@@ -245,7 +245,7 @@
             :width 75
             :height 75
             :class {wifiIsOn ? "active" : "inactive" }
-            :onclick `eww update wifiIsOn="${!wifiIsOn}" rfkillIsHovered=false && rfkill toggle wlan &`
+            :onclick `eww update wifiIsOn=${!wifiIsOn} rfkillIsHovered=false && rfkill toggle wifi &`
             (image
               :image-height 42
               :path

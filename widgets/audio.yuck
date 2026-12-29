@@ -379,7 +379,7 @@
                 (scale
                   :class "${!(p.canSeek) || p.lengthHMS == "live" ? "inactive" : ""}"
                   :max 101
-                  :value "${(audioPosition?.["${p.instance}"] ?: 0) * 100 / p.length}"
+                  :value {(audioPosition?.["${p.instance}"] ?: 0) * 100 / p.length}
                   :onchange
                   "${
                     hoveredSeek &&
@@ -408,7 +408,7 @@
                     ? "LIVE"
                     : p.length == 0
                     ? "--/--"
-                    : "${audioPosition?.["${p.instance}HMS"] ?: "-:--"}/${p.lengthHMS}"
+                    : "${audioPosition?.["${p.instance}HMS"] ?: "?:??"}/${p.lengthHMS}"
                   }"
                 )
               )

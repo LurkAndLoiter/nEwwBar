@@ -321,6 +321,7 @@ button {
 scale {
   padding: 7px 0 7px 7px;
   trough {
+    padding: 0 7px;
     background-color: rgba($Surface2, 1);
     box-shadow: 0 1px 2px 1px #06060b;
     border-radius: 9px;
@@ -328,6 +329,7 @@ scale {
     min-width: 8px;
 
     highlight {
+      margin: 0 0 0 -7px;
       background-image: linear-gradient(
         to right,
         rgba($Mauve, 0.5) 30%,

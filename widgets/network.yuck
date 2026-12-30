@@ -85,6 +85,19 @@
 (defvar networkPanel false)
 (defvar networkHover "")
 (defvar addButton "")
+(defvar wifiScanning false)
+
+
+(defpoll DNSCheck
+  :interval 36000 ;we update in onclick this is just to populate initial value.
+  :initial 0
+  :timeout "3s"
+  ;; -2 local/ISP DNS not resolving; external DNS resolving.
+  ;; -1 local/ISP DNS resolving; external DNS not resolving.
+  ;; 0  local/ISP and external DNS not resolving.
+  ;; 1  local/ISP and external DNS resolving.
+  `scripts/DNSCheck.sh`
+)
 
 (defwidget networkButton []
   (eventbox
@@ -222,8 +235,6 @@
   )
 )
 
-(defvar wifiScanning false)
-
 (defwidget network [monitor]
   (box
     :orientation "v"
@@ -232,58 +243,14 @@
     :spacing 10
     (box
       :space-evenly false
-      (stateCode)
       (box
-        :spacing 10
-        :visible {arraylength(jq(NetworkMonitor, '[.[]? | select(.type == "Wireless")]')) > 0}
-        (eventbox
-          :onhover `eww update rfkillIsHovered=true`
-          :onhoverlost `eww update rfkillIsHovered=false`
-          :cursor "pointer"
-          :tooltip {wifiIsOn ? "Disable wifi" : "Enable wifi" }
-          :valign "start"
-          :width 75
-          :height 75
-          :class {wifiIsOn ? "button active" : "button inactive" }
-          :onclick `eww update wifiIsOn=${!wifiIsOn} rfkillIsHovered=false && rfkill toggle wifi &`
-          (image
-            :image-height 42
-            :path
-            {
-              rfkillIsHovered
-              ? wifiIsOn
-                ? 'assets/icons/wifi/rfkill-red.svg'
-                : 'assets/icons/wifi/rfkill-green.svg'
-              : 'assets/icons/wifi/rfkill-grey.svg'
-            }
-          )
-        )
-        (eventbox
-          :visible {wifiIsOn}
-          :cursor "pointer"
-          :tooltip "Scan for wireless networks"
-          :valign "start"
-          :width 75
-          :height 75
-          :class {wifiScanning ? "button active" : "button inactive"}
-          (button
-            :onclick `eww update wifiScanning=true && \
-              nmcli device wifi rescan ifname ${jq(NetworkMonitor, '.[]? | select(.type == "Wireless") | .interface')} && \
-              sleep 4; \
-              eww update wifiScanning=false`
-            :timeout "10s"
-            (image
-              :image-height 42
-              :path
-              {
-                wifiScanning
-                ? 'assets/icons/wifi/scan-large.gif'
-                : 'assets/icons/wifi/scan-off.gif'
-              }
-            )
-          )
-        )
+        :hexpand true
+        :orientation "v"
+        :space-evenly false
+        (DNSCheck)
+        (stateCode)
       )
+      (wifiKill)
     )
     (for connections in {jq(NetworkMonitor, '[.[]? | select(.type == "Wireless") | .connections]')}
       (box
@@ -293,6 +260,50 @@
           :connections "${connections}"
         )
       )
+    )
+  )
+)
+
+(defwidget DNSCheck []
+  (box
+    :space-evenly false
+    :orientation "v"
+    (box
+      :space-evenly false
+      (label
+        :class "${DNSCheck == 1 ? "green" : "red"} marginright"
+        :text {DNSCheck == 1 ? "DNS Resolving" : "No DNS!"}
+      )
+      (eventbox
+        :cursor "pointer"
+        :tooltip "Retest external DNS resolution"
+        :timeout "3s"
+        :onclick `scripts/DNSCheck.sh`
+        (image
+          :path "assets/reload.svg"
+          :image-height 14
+        )
+      )
+    )
+    (label
+      :hexpand true
+      :halign "start"
+      :visible {DNSCheck != 1}
+      :wrap true
+      :wrap-mode "wordchar"
+      :limit-width -1
+      :lines 2
+      :show-truncated false
+      :text
+      {
+        DNSCheck == 0
+        ? "Local and internet DNS not resolving."
+        : DNSCheck == -1
+        ? "Local DNS resolving, internet unreachable!"
+        : DNSCheck == -2
+        ? "Local DNS not resolving, blocking internet!"
+        : "Submit Github report: Unhandled DNSCheck State!!!"
+      }
     )
   )
 )
@@ -366,6 +377,61 @@
           :halign "start"
           :class "red"
           :text "No Network Interface Card Found"
+        )
+      )
+    )
+  )
+)
+
+(defwidget wifiKill []
+  (box
+    :space-evenly false
+    :spacing 10
+    :visible {arraylength(jq(NetworkMonitor, '[.[]? | select(.type == "Wireless")]')) > 0}
+    (eventbox
+      :onhover `eww update rfkillIsHovered=true`
+      :onhoverlost `eww update rfkillIsHovered=false`
+      :cursor "pointer"
+      :tooltip {wifiIsOn ? "Disable wifi" : "Enable wifi" }
+      :valign "start"
+      :width 75
+      :height 75
+      :class {wifiIsOn ? "button active" : "button inactive" }
+      :onclick `eww update wifiIsOn=${!wifiIsOn} rfkillIsHovered=false && rfkill toggle wifi &`
+      (image
+        :image-height 42
+        :path
+        {
+          rfkillIsHovered
+          ? wifiIsOn
+            ? 'assets/icons/wifi/rfkill-red.svg'
+            : 'assets/icons/wifi/rfkill-green.svg'
+          : 'assets/icons/wifi/rfkill-grey.svg'
+        }
+      )
+    )
+    (eventbox
+      :visible {wifiIsOn}
+      :cursor "pointer"
+      :tooltip "Scan for wireless networks"
+      :valign "start"
+      :width 75
+      :height 75
+      :class {wifiScanning ? "button active" : "button inactive"}
+      (button
+        :onclick `eww update wifiScanning=true && \
+          nmcli device wifi rescan ifname ${jq(NetworkMonitor, '.[]? | select(.type == "Wireless") | .interface')} && \
+          sleep 4; \
+          eww update wifiScanning=false`
+        :timeout "10s"
+        (image
+          :image-height 42
+          :path
+          {
+            wifiScanning
+            ? 'assets/icons/wifi/scan-large.gif'
+            : 'assets/icons/wifi/scan-off.gif'
+          }
         )
       )
     )

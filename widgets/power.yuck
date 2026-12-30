@@ -136,7 +136,7 @@
             :onclick `hyprctl reload &`
             :tooltip "Reload Hyprland"
             (image
-              :path "assets/reload.svg"
+              :path "assets/reload-hyprland.svg"
               :image-height 24
             )
           )

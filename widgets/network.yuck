@@ -243,6 +243,7 @@
     :spacing 10
     (box
       :space-evenly false
+      :spacing 10
       (box
         :hexpand true
         :orientation "v"
@@ -267,28 +268,9 @@
 (defwidget DNSCheck []
   (box
     :space-evenly false
-    :orientation "v"
-    (box
-      :space-evenly false
-      (label
-        :class "${DNSCheck == 1 ? "green" : "red"} marginright"
-        :text {DNSCheck == 1 ? "DNS Resolving" : "No DNS!"}
-      )
-      (eventbox
-        :cursor "pointer"
-        :tooltip "Retest external DNS resolution"
-        :timeout "3s"
-        :onclick `scripts/DNSCheck.sh`
-        (image
-          :path "assets/reload.svg"
-          :image-height 14
-        )
-      )
-    )
+    :spacing 5
     (label
-      :hexpand true
-      :halign "start"
-      :visible {DNSCheck != 1}
+      :class {DNSCheck == 1 ? "green" : "red"}
       :wrap true
       :wrap-mode "wordchar"
       :limit-width -1
@@ -296,14 +278,26 @@
       :show-truncated false
       :text
       {
-        DNSCheck == 0
-        ? "Local and internet DNS not resolving."
+        DNSCheck == 1
+        ? "DNS Resolving."
+        : DNSCheck == 0
+        ? "No DNS!"
         : DNSCheck == -1
         ? "Local DNS resolving, internet unreachable!"
         : DNSCheck == -2
         ? "Local DNS not resolving, blocking internet!"
         : "Submit Github report: Unhandled DNSCheck State!!!"
       }
+    )
+    (eventbox
+      :cursor "pointer"
+      :tooltip "Retest external DNS resolution"
+      :timeout "3s"
+      :onclick `scripts/DNSCheck.sh`
+      (image
+        :path "assets/reload.svg"
+        :image-height 14
+      )
     )
   )
 )

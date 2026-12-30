@@ -224,14 +224,14 @@
           :vexpand true
           :space-evenly false
           (box :class "btns-box" :hexpand true :space-evenly true :spacing 10
-            (button
+            (eventbox
               :onclick `eww update networkIndex=0`
-              :class "inactive"
+              :class "button inactive"
               (label :text "bluetooth")
             )
-            (button
+            (eventbox
               :onclick `eww update networkIndex=1`
-              :class "inactive"
+              :class "button inactive"
               (label :text "wifi")
             )
           )

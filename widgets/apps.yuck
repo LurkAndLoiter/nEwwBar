@@ -65,19 +65,18 @@
         (for app in row
           (eventbox
             :cursor "pointer"
-            (button
-              :class "inactive"
-              :width 75
-              :height 75
-              :tooltip "${app.Name}: ${app.Tooltip}"
-              :onclick `eww close "leftPanel" && ${app.Exec} &`
-              (image
-                :halign "center"
-                :valign "center"
-                :path "${app.Icon}"
-                :image-width 50
-                :image-height 50
-              )
+            :class "button inactive"
+            :valign "start"
+            :width 75
+            :height 75
+            :tooltip "${app.Name}: ${app.Tooltip}"
+            :onclick `eww close "leftPanel" && ${app.Exec} &`
+            (image
+              :halign "center"
+              :valign "center"
+              :path "${app.Icon}"
+              :image-width 50
+              :image-height 50
             )
           )
         )

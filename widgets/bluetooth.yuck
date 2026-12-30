@@ -143,57 +143,54 @@
     (eventbox
       :cursor "pointer"
       :tooltip {adapter.Powered ? "Disable bluetooth" : "Enable bluetooth"}
-      (button
-        :width 75
-        :height 75
-        :onclick
+      :width 75
+      :height 75
+      :class {adapter.Powered ? "button active" : "button inactive"}
+      :onclick
+      {
+        adapter.Powered
+        ? `bluetoothctl power off`
+        : `bluetoothctl power on`
+      }
+      (image
+        :image-height 42
+        :path
         {
           adapter.Powered
-          ? `bluetoothctl power off`
-          : `bluetoothctl power on`
+          ? 'assets/icons/bluetooth-pill.svg'
+          : 'assets/icons/bluetooth-pill-disabled.svg'
         }
-        :class {adapter.Powered ? "active" : "inactive"}
-        (image
-          :image-height 42
-          :path
-          {
-            adapter.Powered
-            ? 'assets/icons/bluetooth-pill.svg'
-            : 'assets/icons/bluetooth-pill-disabled.svg'
-          }
-        )
       )
     )
     (box :hexpand true)
     (eventbox
       :cursor "pointer"
-      :tooltip "Scan and broadcast"
-      (button
-        :width 75
-        :height 75
-        :class "inactive"
-        ; makes device visible to external bluetooth devices for 15 seconds
-        ; scans for bluetooth devices for 5 seconds
-        ; you can make this longer but I've noticed bluetoothctl really only
-        ; picks up devices in the first few seconds of a scan.
-        ; for this reason it may be more advisable to add sleep and recalls
-        ; instead of simply increasing the scan duration.
-        :onclick `if pgrep -x bluetoothctl >/dev/null;
-                    then pkill -x bluetoothctl >/dev/null 2>&1;
-                  else
-                    bluetoothctl discoverable-timeout 60 &&
-                    bluetoothctl discoverable on &&
-                    bluetoothctl --timeout 60 -- scan on &
-                  fi;`
-        (image
-          :image-height 42
-          :path
-          {
-            adapter.Discovering
-            ? 'assets/icons/wifi/scan-large.gif'
-            : 'assets/icons/wifi/scan-off.gif'
-          }
-        )
+      :tooltip {adapter.Discovering ? "Stop scanning and broadcasting" : "Scan and broadcast"}
+      :valign "start"
+      :width 75
+      :height 75
+      :class {adapter.Discovering ? "button active" : "button inactive"}
+      ; makes device visible to external bluetooth devices for 15 seconds
+      ; scans for bluetooth devices for 5 seconds
+      ; you can make this longer but I've noticed bluetoothctl really only
+      ; picks up devices in the first few seconds of a scan.
+      ; for this reason it may be more advisable to add sleep and recalls
+      ; instead of simply increasing the scan duration.
+      :onclick `if pgrep -x bluetoothctl >/dev/null;
+                  then pkill -x bluetoothctl >/dev/null 2>&1;
+                else
+                  bluetoothctl discoverable-timeout 60 &&
+                  bluetoothctl discoverable on &&
+                  bluetoothctl --timeout 60 -- scan on &
+                fi;`
+      (image
+        :image-height 42
+        :path
+        {
+          adapter.Discovering
+          ? 'assets/icons/wifi/scan-large.gif'
+          : 'assets/icons/wifi/scan-off.gif'
+        }
       )
     )
   )

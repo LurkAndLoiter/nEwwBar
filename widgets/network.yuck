@@ -241,32 +241,32 @@
           :onhoverlost `eww update rfkillIsHovered=false`
           :cursor "pointer"
           :tooltip {wifiIsOn ? "Disable wifi" : "Enable wifi" }
-          (button
-            :width 75
-            :height 75
-            :class {wifiIsOn ? "active" : "inactive" }
-            :onclick `eww update wifiIsOn=${!wifiIsOn} rfkillIsHovered=false && rfkill toggle wifi &`
-            (image
-              :image-height 42
-              :path
-              {
-                rfkillIsHovered
-                ? wifiIsOn
-                  ? 'assets/icons/wifi/rfkill-red.svg'
-                  : 'assets/icons/wifi/rfkill-green.svg'
-                : 'assets/icons/wifi/rfkill-grey.svg'
-              }
-            )
+          :valign "start"
+          :width 75
+          :height 75
+          :class {wifiIsOn ? "button active" : "button inactive" }
+          :onclick `eww update wifiIsOn=${!wifiIsOn} rfkillIsHovered=false && rfkill toggle wifi &`
+          (image
+            :image-height 42
+            :path
+            {
+              rfkillIsHovered
+              ? wifiIsOn
+                ? 'assets/icons/wifi/rfkill-red.svg'
+                : 'assets/icons/wifi/rfkill-green.svg'
+              : 'assets/icons/wifi/rfkill-grey.svg'
+            }
           )
         )
         (eventbox
           :visible {wifiIsOn}
           :cursor "pointer"
           :tooltip "Scan for wireless networks"
+          :valign "start"
+          :width 75
+          :height 75
+          :class {wifiScanning ? "button active" : "button inactive"}
           (button
-            :width 75
-            :height 75
-            :class "inactive"
             :onclick `eww update wifiScanning=true && \
               nmcli device wifi rescan ifname ${jq(NetworkMonitor, '.[]? | select(.type == "Wireless") | .interface')} && \
               sleep 4; \

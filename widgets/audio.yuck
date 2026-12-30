@@ -184,23 +184,22 @@
         :class "panel no-gap"
         (eventbox
           :cursor "pointer"
-          (button
-            :class {s.isDefault ? "active NoRemove" : "inactive NoRemove"}
-            :onclick `pactl set-default-sink ${s.name}`
-            :tooltip "${s.description}"
-            :width 48
-            :height 48
-            (image
-              :image-height 32
-              :path
-              "${
-                s.icon == 'audio-headset-bluetooth'
-                ? 'assets/icons/devices/audio-earbuds.svg'
-                : s.icon == 'audio-speakers'
-                ? 'assets/icons/devices/audio-speakers.svg'
-                : 'assets/icons/devices/media-tape.svg'
-              }"
-            )
+          :class {s.isDefault ? "button active NoRemove" : "button inactive NoRemove"}
+          :onclick `pactl set-default-sink ${s.name}`
+          :tooltip "${s.description}"
+          :valign "start"
+          :width 48
+          :height 48
+          (image
+            :image-height 32
+            :path
+            "${
+              s.icon == 'audio-headset-bluetooth'
+              ? 'assets/icons/devices/audio-earbuds.svg'
+              : s.icon == 'audio-speakers'
+              ? 'assets/icons/devices/audio-speakers.svg'
+              : 'assets/icons/devices/media-tape.svg'
+            }"
           )
         )
         (box

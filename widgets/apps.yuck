@@ -40,47 +40,151 @@
 ;; ____________________________________________________________________________
 
 (defpoll listOfApplications
-  :interval "10s"
+  :interval 36000
   :initial '[
     {
-      "Name": "Application",
-      "Exec": "echo hello",
-      "Tooltip": "prints hello",
-      "Icon": "world"
+      "name": "Application",
+      "exec": "echo hello",
+      "tooltip": "prints hello",
+      "icon": "world"
     }
   ]'
-  `scripts/appList.sh`)
+  `bin/app_list`)
+
+(defvar applicationStyle true)
 
 (defwidget applications []
   (box
-    :orientation "v"
     :space-evenly false
-    :spacing 5
-    (for row in listOfApplications
-      (box
-        :orientation "h"
+    :spacing 10
+    :orientation "v"
+    :vexpand true
+    (box
+      :space-evenly false
+      :spacing 10
+      (eventbox
         :halign "start"
+        :tooltip "Settings: coming Soon!"
+        :cursor "no-drop"
+        (image
+          :path 'assets/settings.svg'
+          :image-height 24
+        )
+      )
+      (box
         :space-evenly false
-        :spacing 5
-        (for app in row
-          (eventbox
-            :cursor "pointer"
-            :class "button inactive"
-            :valign "start"
-            :width 75
-            :height 75
-            :tooltip "${app.Name}: ${app.Tooltip}"
-            :onclick `eww close "leftPanel" && ${app.Exec} &`
-            (image
-              :halign "center"
-              :valign "center"
-              :path "${app.Icon}"
-              :image-width 50
-              :image-height 50
+        :spacing 10
+        :hexpand true
+        :halign "end"
+        (eventbox
+          :onclick `eww update applicationStyle=false`
+          :tooltip "Grid layout"
+          :cursor "pointer"
+          (image
+            :path 'assets/grid.svg'
+            :image-height 24
+          )
+        )
+        (eventbox
+          :onclick `eww update applicationStyle=true`
+          :tooltip "List layout"
+          :cursor "pointer"
+          (image
+            :path 'assets/list.svg'
+            :image-height 24
+          )
+        )
+      )
+    )
+    (applicationList :style {applicationStyle})
+  )
+)
+
+(defwidget applicationList [ style ]
+  (scroll
+    :vscroll true
+    :hscroll false
+    :height 297
+    :vexpand true
+    (box
+      :orientation "v"
+      :space-evenly false
+      :spacing 5
+      :class "scrollspacerside"
+      (for row in listOfApplications
+        (box
+          :orientation {style ? "v" : "h"}
+          :space-evenly false
+          :spacing 5
+          (for app in row
+            (literal
+              :content
+              {
+                style
+                ? '(appBar
+                  :name "${app.name}"
+                  :tooltip "${app.tooltip}"
+                  :exec "${app.exec}"
+                  :icon "${app.icon}"
+                )'
+                : '(appButton
+                  :name "${app.name}"
+                  :tooltip "${app.tooltip}"
+                  :exec "${app.exec}"
+                  :icon "${app.icon}"
+                )'
+              }
             )
           )
         )
       )
+    )
+  )
+)
+
+(defwidget appBar [name tooltip exec icon]
+  (eventbox
+    :hexpand true
+    :cursor "pointer"
+    :class "button inactive NoRemove"
+    :valign "start"
+    :height 48
+    :tooltip {tooltip != "null" ? "${tooltip}" : "" }
+    :onclick `eww close "leftPanel" && ${exec} &`
+    (box
+      :class "paddingleft paddingright"
+      :space-evenly false
+      :spacing 5
+      (image
+        :halign "center"
+        :valign "center"
+        :path "${icon}"
+        :image-width 32
+        :image-height 32
+      )
+      (label
+        :class "medium"
+        :text "${name}"
+      )
+    )
+  )
+)
+
+(defwidget appButton [name tooltip exec icon]
+  (eventbox
+    :cursor "pointer"
+    :class "button inactive NoRemove"
+    :valign "start"
+    :width 66
+    :height 66
+    :tooltip {tooltip != "null" ? "${name}: ${tooltip}" : "${name}"}
+    :onclick `eww close "leftPanel" && ${exec} &`
+    (image
+      :halign "center"
+      :valign "center"
+      :path "${icon}"
+      :image-width 48
+      :image-height 48
     )
   )
 )

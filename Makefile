@@ -8,7 +8,10 @@ endif
 
 CC=gcc $(CFLAGS)
 
-all: audio_in audio_out bluetooth_adapter bluetooth_connect bluetooth_devices date_simple mpris_fetch mpris_position network_monitor workspace_focus workspace_list run
+all: app_list audio_in audio_out bluetooth_adapter bluetooth_connect bluetooth_devices date_simple mpris_fetch mpris_position network_monitor workspace_focus workspace_list run
+
+app_list: src/app_list.c
+	$(CC) -o bin/app_list src/app_list.c `pkg-config --cflags --libs gtk4 gio-2.0 json-glib-1.0`
 
 audio_in: src/audio_in.c
 	$(CC) -o bin/audio_in src/audio_in.c src/json.c `pkg-config --libs libpulse`
@@ -47,6 +50,7 @@ run:
 	./scripts/svgBuilder.sh
 
 clean:
+	[ -f bin/app_list ] && rm bin/app_list || true
 	[ -f bin/audio_in ] && rm bin/audio_in || true
 	[ -f bin/audio_out ] && rm bin/audio_out || true
 	[ -f bin/bluetooth_adapter ] && rm bin/bluetooth_adapter || true

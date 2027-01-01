@@ -68,6 +68,8 @@ $Crust: #11111b;
 $inactive: $Surface1;
 $highlight: $Red;
 
+$Scrollbar: 8px;
+
 @keyframes flashColors {
   0% {
     color: $Text;
@@ -402,6 +404,37 @@ menu {
     background-color: $Green;
     margin: 10px 0;
   }
+}
+
+scrolledwindow {
+  background-color: $Base;
+  border-radius: 10px;
+  box-shadow: -1px -1px 5px 0px $Surface2 inset;
+  padding: 5px 0 5px 8px;
+  scrollbar {
+    min-width: $Scrollbar;
+    min-height: $Scrollbar;
+    trough {
+      background-color: $Surface2;
+    }
+    slider {
+      min-width: $Scrollbar / 2;
+      min-height: $Scrollbar / 2;
+      border-radius: $Scrollbar / 4;
+      background-color: $Mauve;
+      &:hover {
+        background-color: rgba($Mauve, 0.8);
+      }
+    }
+  }
+}
+
+.scrollspacerside {
+  padding-right: $Scrollbar + 3px;
+}
+
+.scrollspacerbottom {
+  padding-bottom: $Scrollbar + 3px;
 }
 
 .marginleft {

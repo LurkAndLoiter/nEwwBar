@@ -170,18 +170,20 @@
       :width 75
       :height 75
       :class {adapter.Discovering ? "button active" : "button inactive"}
-      ; makes device visible to external bluetooth devices for 15 seconds
-      ; scans for bluetooth devices for 5 seconds
-      ; you can make this longer but I've noticed bluetoothctl really only
-      ; picks up devices in the first few seconds of a scan.
-      ; for this reason it may be more advisable to add sleep and recalls
-      ; instead of simply increasing the scan duration.
+      ; NOTE: scan options bredr - general, le - low energy/IoT, on - toggle
+      ; should probably default to 'on' but it introduces a bad experience as
+      ; the scan has to flip back and forth between le and bredr scanning
+      ; this can lead to very long device discovery as it may be stuck in the
+      ; wrong transport for your device. Most le bluetooth devices have a LE
+      ; tag at the end of their name. If you use this type of device you will
+      ; either need to switch to 'on', 'le', or manually add it. This is only a
+      ; discovery issue and will not impact reconnecting a trusted known device
       :onclick `if pgrep -x bluetoothctl >/dev/null;
                   then pkill -x bluetoothctl >/dev/null 2>&1;
                 else
                   bluetoothctl discoverable-timeout 60 &&
                   bluetoothctl discoverable on &&
-                  bluetoothctl --timeout 60 -- scan on &
+                  bluetoothctl --timeout 60 -- scan bredr &
                 fi;`
       (image
         :image-height 42

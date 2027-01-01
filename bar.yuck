@@ -94,7 +94,7 @@
         :visible "${(monitor != mon.name && monitor != mon.id)}"
         :cursor "pointer"
         :tooltip "Move bar to ${mon.name}"
-        :onclick `eww close-all && ${barLaunch} --arg monitor=${mon}`
+        :onclick `eww close-all && ${barLaunch} --arg monitor=${mon.id}`
         (image
           :image-height 16
           :path "assets/icons/swapMon.svg"
